@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Painting Pixie app</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#3a1858">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Pixie">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="logo.png">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,700&family=Manrope:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f7f2fb,#160b22);--card:light-dark(#ffffff,#24133a);--ink:light-dark(#22122f,#f4ecfa);--soft:light-dark(#6d5a7d,#c2b2d2);--line:light-dark(#e6dcef,#3a2754);--plum:#3a1858;--gold:#e8bf6a;--goldink:#2a1640;--ok:light-dark(#1d7a4c,#5fd39a);--bad:light-dark(#b3261e,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip;padding-bottom:84px}
+h1,h2,h3{font-family:Fraunces,Georgia,serif;line-height:1.1;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header{padding-top:env(safe-area-inset-top)}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--plum);color:#fff;padding:22px 18px 70px}
+header .in{max-width:760px;margin:0 auto;display:flex;justify-content:space-between;align-items:flex-start;gap:12px}
+header .brand{display:flex;gap:12px;align-items:center}header .brand img{width:64px;height:64px;border-radius:50%;flex:none;box-shadow:0 0 0 3px var(--gold)}
+header h1{font-size:30px}
+header p{margin:4px 0 0;color:#dccbee;font-size:14px}
+#sync{font-size:12px;color:#dccbee;white-space:nowrap;padding-top:8px}
+main{max-width:760px;margin:-52px auto 0;padding:0 14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px}
+.view{display:none}.view.on{display:block}
+</style>
+<header><div class="in"><div class="brand"><img src="logo.png" alt="The Painting Pixie logo" width="64" height="64"><div><h1>Painting Pixie</h1><p id="hello">Bookings, leads, mileage and money</p></div></div><div id="sync">Connecting…</div></div></header>
+
+<main>
+
+<!-- HOME -->
+<style>
+.owed{background:var(--gold);color:var(--goldink);border:0}
+.owed small{font-weight:700;font-size:14px}
+.owed .big{font:700 44px/1 Fraunces,serif;margin:4px 0 4px}
+.owed .split{display:flex;gap:18px;flex-wrap:wrap;font-size:14px;font-weight:600}
+.quick{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.qb{border:0;border-radius:18px;padding:16px 14px;background:var(--plum);color:#fff;font-weight:800;font-size:17px;text-align:left;min-height:84px}
+.qb span{display:block;font-weight:600;font-size:13px;color:#dccbee;margin-top:4px}
+.stats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.stat{border:1px solid var(--line);border-radius:14px;padding:12px}
+.stat b{display:block;font:700 24px/1.1 Fraunces,serif}
+.stat span{font-size:13px;color:var(--soft)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.row .t{font-weight:700}.row .s{font-size:14px;color:var(--soft)}
+.row .amt{font-weight:800;white-space:nowrap;flex:none}
+.row>span:first-child{flex:1;min-width:0}
+.row button.lnk{background:none;border:0;padding:0;text-align:left;width:100%;display:flex;justify-content:space-between;gap:10px;align-items:center;min-height:44px}
+.empty{color:var(--soft);font-size:15px;padding:6px 0}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scroll-snap-type:x proximity}
+.chips button{flex:none;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:8px 14px;font-weight:700;font-size:15px;min-height:40px}
+.chips button.on{background:var(--plum);color:#fff;border-color:var(--plum)}
+.kv{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.kv:first-child{border-top:0}
+.kv span{font-size:16px}.kv b{font:700 24px/1.1 Fraunces,serif;white-space:nowrap}
+.kv.tot b{font-size:28px}.kv.tot span{font-weight:800}
+.big2{font:700 40px/1 Fraunces,serif;margin:4px 0 2px}
+.big2 small{display:block;font:600 14px/1.4 Manrope,sans-serif;color:var(--soft);margin-top:6px}
+.bar{display:grid;grid-template-columns:44px 1fr auto;gap:10px;align-items:center;padding:8px 0;font-size:16px}
+.bar i{display:block;height:14px;border-radius:7px;background:var(--gold)}
+.bar b{font-weight:800;white-space:nowrap}
+.scroll{overflow-x:auto}table.hl{width:100%;border-collapse:collapse;font-size:14px}table.hl th{text-align:right;font-size:12px;color:var(--soft);font-weight:700;padding:6px 4px}table.hl td{text-align:right;padding:9px 4px;border-top:1px solid var(--line);white-space:nowrap}table.hl td:first-child,table.hl th:first-child{text-align:left;white-space:normal}
+.hd{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:8px}
+.hd h2{font-size:22px}
+.pill{font-size:12px;font-weight:800;border-radius:99px;padding:3px 9px;background:var(--line)}
+.pill.paid{background:color-mix(in srgb,var(--ok) 18%,transparent);color:var(--ok)}
+</style>
+<section class="view on" id="v-home">
+  <div class="quick">
+    <button class="qb" id="qBook" style="background:var(--gold);color:var(--goldink)">+ Booking<span style="color:var(--goldink);opacity:.75">Add a job</span></button>
+    <button class="qb" id="qRev" style="background:var(--card);color:var(--ink);border:2px solid var(--gold)">⭐ Google review<span style="color:var(--soft)">QR code or link</span></button>
+    <button class="qb" id="qTrip">+ Trip<span>Log mileage</span></button>
+    <button class="qb" id="qExp">+ Expense<span>Snap a receipt</span></button>
+  </div>
+  <div class="card owed" style="padding:16px 18px">
+    <small>The company owes Kat</small>
+    <div class="big" id="owedBig">£0.00</div>
+    <div class="split"><span id="owedMonth">This month £0.00</span><span id="owedBF">Brought forward £0.00</span></div><div class="split" style="font-weight:500;margin-top:6px;font-size:15px"><span id="owedDetail"></span></div>
+  </div>
+  <div class="card" id="homeSal" style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 18px"><div><b style="font-size:17px" id="homeSalL">Forecast net salary</b><br><span style="font-size:14px;color:var(--soft)" id="homeSalS"></span></div><b id="homeSalV" style="font:700 30px/1 Fraunces,serif;white-space:nowrap">£0.00</b></div>
+  <div class="card" id="homeVou" style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 18px"><div><b style="font-size:17px" id="homeVouL">Forecast vouchers</b><br><span style="font-size:14px;color:var(--soft)">From the accounts</span></div><b id="homeVouV" style="font:700 30px/1 Fraunces,serif;white-space:nowrap">£0.00</b></div>
+  <div class="card" id="homeLeads" style="display:none"><div class="hd"><h2>New Facebook leads</h2><button class="pill" id="goLeads" style="border:0;min-height:32px">See them</button></div><p id="homeLeadsTxt" style="margin:0;font-size:16px"></p></div>
+
+  
+  
+  
+  
+  
+  <div class="card">
+    <div class="hd"><h2>Next bookings</h2><button class="pill" id="goBook" style="border:0">See all</button></div>
+    <div id="homeBook"></div>
+  </div>
+</section>
+
+<!-- MONEY -->
+<style>
+.seg{display:flex;background:var(--line);border-radius:12px;padding:4px;gap:4px;margin-bottom:12px}
+.seg button{flex:1;border:0;background:none;border-radius:9px;padding:10px;font-weight:700;min-height:44px}
+.seg button.on{background:var(--card);box-shadow:0 1px 3px #0002}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.btn{border:1px solid var(--line);background:var(--card);border-radius:12px;padding:10px 14px;font-weight:700;min-height:44px}
+.btn.pri{background:var(--plum);color:#fff;border-color:var(--plum)}
+.btn.gold{background:var(--gold);color:var(--goldink);border-color:var(--gold)}
+.thumb{width:44px;height:44px;border-radius:8px;object-fit:cover;flex:none;background:var(--line)}
+</style>
+<section class="view" id="v-money">
+  <div class="card" id="fin">
+    <div class="hd"><h2>Company money</h2><button class="pill" id="editFin" style="border:0;min-height:32px">Update</button></div>
+    <div class="row"><span><span class="t">Bank balance</span><br><span class="s" id="balDate">Not entered yet</span></span><span class="amt" id="bal">£0.00</span></div>
+    <div class="row"><span class="t">Owed to Kat</span><span class="amt" id="finKat">−£0.00</span></div>
+    <div class="row"><span><span class="t">Owed PAYE tax</span><br><span class="s">from the accounts</span></span><span class="amt" id="finPaye">−£0.00</span></div>
+    <div class="row"><span><span class="t" id="othL">Other liabilities due by the end of next month</span><br><span class="s" id="othS"></span></span><span class="amt" id="finOth">−£0.00</span></div>
+    <div class="row" style="border-top:2px solid var(--ink)"><span class="t" style="font-size:18px">Available</span><span class="amt" id="avail" style="font:700 30px/1 Fraunces,serif">£0.00</span></div>
+    <div class="row" style="border-top:1px dashed var(--line)"><span><span class="t">Forecast net salary</span><br><span class="s" id="salS">this month, from the accounts</span></span><span class="amt" id="finSal">−£0.00</span></div>
+    <button class="btn" id="pull" style="display:none;width:100%;margin-top:10px">Refresh from the accounts in Google Drive</button>
+  </div>
+  <div class="card" id="yrCard" style="display:none">
+    <div class="hd"><h2>Headlines</h2><span style="font-size:13px;color:var(--soft)" id="yrLabel"></span></div>
+    <div class="chips" id="hlChips"></div><div id="hlList"></div>
+    <p style="font-size:13px;color:var(--soft);margin:10px 0 0" id="yrSrc"></p>
+  </div>
+  <div class="card">
+    <div class="hd"><h2>This year</h2><span class="s" id="tyLabel" style="font-size:13px;color:var(--soft)"></span></div>
+    <div class="stats">
+      <div class="stat"><b id="sMiles">0</b><span>business miles</span></div>
+      <div class="stat"><b id="sMileAmt">£0</b><span>mileage</span></div>
+      <div class="stat"><b id="sExp">£0</b><span>expenses</span></div>
+      <div class="stat"><b id="sMonth">£0</b><span id="sMonthL">paid to Kat so far</span></div>
+    </div>
+  </div>
+  <div class="card" id="feeCard" style="display:none">
+    <div class="hd"><h2>Face painting fees taken</h2><span style="font-size:13px;color:var(--soft)">from the accounts</span></div>
+    <div class="big2" id="feeYtd"></div><div id="feeList"></div>
+  </div>
+  <div class="card" id="kpCard" style="display:none">
+    <div class="hd"><h2>Payments to Kat</h2><span style="font-size:13px;color:var(--soft)">by type, from the accounts</span></div>
+    <div class="chips" id="kpChips"></div><div id="kpList"></div>
+    <p style="font-size:13px;color:var(--soft);margin:10px 0 0">Salary, expenses, dividends and vouchers paid each month this business year.</p>
+  </div>
+  <div class="card">
+    <div class="seg" role="tablist"><button class="on" data-m="trips" role="tab">Mileage</button><button data-m="exp" role="tab">Expenses</button><button data-m="pay" role="tab">Paid to Kat</button></div>
+    <div class="seg" id="filt"><button class="on" data-f="month">This month</button><button data-f="all">Everything</button></div>
+    <div id="moneyList"></div>
+    <div class="tools">
+      <button class="btn pri" id="addMoney">+ Add</button>
+      <button class="btn gold" id="markPaid">Record a payment to Kat</button>
+      <button class="btn" id="csv">Download for the accounts</button>
+    </div>
+  </div>
+</section>
+
+<!-- BOOKINGS -->
+<section class="view" id="v-book">
+  <div class="card">
+    <div class="hd"><h2>Bookings</h2><button class="btn pri" id="addBook">+ Add booking</button></div>
+    <div id="bookList"></div>
+    <details style="margin-top:10px"><summary style="cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center">Past bookings</summary><div id="pastList"></div></details>
+  </div>
+</section>
+
+<!-- LEADS -->
+<style>
+.lead{border-top:1px solid var(--line);padding:14px 0}
+.lead:first-of-type{border-top:0}
+.lead .top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.fit{font-size:12px;font-weight:800;border-radius:99px;padding:3px 9px;white-space:nowrap}
+.fit.strong{background:var(--gold);color:var(--goldink)}.fit.partial{background:var(--line)}.fit.weak{border:1px solid var(--line);color:var(--soft)}
+.reply{background:var(--bg);border-radius:12px;padding:12px;margin:10px 0;font-size:15px;white-space:pre-wrap}
+.lacts{display:flex;gap:8px;flex-wrap:wrap}
+.lacts .btn{padding:8px 12px;font-size:14px}
+.st{font-size:13px;font-weight:800;color:var(--ok)}
+.where{background:color-mix(in srgb,var(--gold) 22%,transparent);border-radius:12px;padding:12px;margin-top:10px;display:grid;gap:8px;font-size:15px}
+.where a{color:var(--ink);font-weight:700;word-break:break-all;font-size:14px}
+.where .btn{justify-self:start;padding:8px 12px;font-size:14px}
+</style>
+<section class="view" id="v-leads">
+  <div class="card">
+    <div class="hd"><h2>Facebook leads</h2><span style="font-size:13px;color:var(--soft)" id="leadCount"></span></div>
+    <p style="font-size:14px;color:var(--soft);margin:0 0 6px">Posts found by the Facebook watch three times a day. Copy your reply and post it yourself, or tell Phil what you'd like.</p>
+    <div id="leadList"></div>
+    <details style="margin-top:10px"><summary style="cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center">Done with</summary><div id="leadDone"></div></details>
+  </div>
+</section>
+
+<!-- INFO -->
+<style>
+.price{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-top:1px solid var(--line)}
+.price:first-of-type{border-top:0}
+.price b{white-space:nowrap}
+.price span{color:var(--soft);font-size:14px;display:block}
+.links a{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-top:1px solid var(--line);color:inherit;text-decoration:none;font-weight:700;min-height:44px}
+.links a:first-child{border-top:0}
+.links a::after{content:"↗";color:var(--soft)}
+dl{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;margin:0}
+dt{color:var(--soft);font-size:14px}dd{margin:0;font-weight:700}
+</style>
+<section class="view" id="v-info">
+  <div class="card">
+    <div class="hd"><h2>Prices</h2></div>
+    <div class="price"><div>Classic Party<span>2 hours of face painting</span></div><b>from £130</b></div>
+    <div class="price"><div>Ultimate Sparkle<span>3 hours, glitter and face gems · most popular</span></div><b>from £160</b></div>
+    <div class="price"><div>Hen dos &amp; adult parties<span>Glitter, gems and grown-up designs</span></div><b>from £130</b></div>
+    <div class="price"><div>Chunky Glitter &amp; Jewel Bar<span>2 hours · add to face painting from £30</span></div><b>from £160</b></div>
+    <div class="price"><div>Workshop parties<span>Children learn to paint each other</span></div><b>£15 a child</b></div>
+    <div class="price"><div>Weddings, corporate, fêtes &amp; big events<span>Quoted for the date, hours and numbers</span></div><b>quote</b></div>
+    <div class="price"><div>Travel<span>Beyond 15 miles from Horsham, there and back</span></div><b>55p a mile</b></div>
+    <p class="s" style="font-size:13px;color:var(--soft);margin:10px 0 0">A small deposit secures a booking. Prices as on paintingpixie.com.</p>
+  </div>
+  <div class="card">
+    <div class="hd"><h2>Business details</h2></div>
+    <dl>
+      <dt>Company</dt><dd>The Painting Pixie Ltd</dd>
+      <dt>Based</dt><dd>Horsham, West Sussex</dd>
+      <dt>Insurance</dt><dd>£6 million public liability</dd>
+      <dt>Checks</dt><dd>DBS checked</dd>
+      <dt>Phone</dt><dd>07852 300125</dd>
+      <dt>Website</dt><dd>paintingpixie.com</dd>
+    </dl>
+  </div>
+  <div class="card">
+    <div class="hd"><h2>Links to send clients</h2></div>
+    <div class="links">
+      <a href="https://paintingpixie.com/" target="_blank" rel="noopener">Website</a>
+      <a href="https://paintingpixie.com/gallery.html" target="_blank" rel="noopener">Gallery</a>
+      <a href="https://paintingpixie.com/reviews.html" target="_blank" rel="noopener">Reviews</a>
+      <a href="https://search.google.com/local/writereview?placeid=ChIJ9RzrvqH2gYcR35xDxwANJEE" target="_blank" rel="noopener">Leave a Google review</a>
+      <a href="https://www.addtoevent.co.uk/suppliers/the-painting-pixie-ltd" target="_blank" rel="noopener">Add to Event profile</a>
+      <a href="https://www.instagram.com/thepaintingpixieltd/" target="_blank" rel="noopener">Instagram</a>
+    </div>
+    <button class="btn" id="copyReview" style="margin-top:10px">Show review QR code / send link</button>
+  </div>
+  <div class="card">
+    <div class="hd"><h2>Settings</h2></div>
+    <label style="display:block;font-weight:700">Mileage rate (pence a mile)
+      <input id="rate" type="number" inputmode="decimal" step="1" min="0" style="display:block;width:120px;margin-top:6px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:16px">
+    </label>
+    <label style="display:block;font-weight:700;margin-top:14px">Kat's home postcode (start point for mileage)
+      <input id="homepc" autocomplete="off" style="display:block;width:160px;margin-top:6px;padding:10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:16px;text-transform:uppercase">
+    </label>
+    <p style="font-size:13px;color:var(--soft);margin:8px 0 0">New trips use this rate. Trips already logged keep the rate they were saved with.</p>
+    <div class="hd" style="margin-top:18px"><h3 style="font-size:18px">Monthly allowances</h3><button class="pill" id="editAllow" style="border:0;min-height:32px">Edit</button></div>
+    <div id="allowList"></div>
+  </div>
+  <div class="card" style="text-align:center"><p id="whoami" style="margin:0 0 10px;color:var(--soft)"></p><button class="btn" id="signout" type="button" style="width:100%">Sign out</button></div>
+</section>
+</main>
+
+<!-- NAV -->
+<style>
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
+nav .in{display:flex;max-width:760px;width:100%}
+nav button{flex:1;border:0;background:none;padding:12px 4px;font-weight:700;font-size:14px;color:var(--soft);min-height:60px}
+nav button.on{color:var(--ink);box-shadow:inset 0 3px 0 var(--gold)}
+</style>
+<nav><div class="in">
+  <button class="on" data-v="home">Home</button>
+  <button data-v="money">Money</button>
+  <button data-v="book">Bookings</button>
+  <button data-v="leads">Leads <span id="leadBadge"></span></button>
+  <button data-v="info">Info</button>
+</div></nav>
+
+<!-- SHEET -->
+<style>
+#sheet{position:fixed;inset:0;background:#0008;display:none;align-items:flex-end;justify-content:center;z-index:9}
+#sheet.on{display:flex}
+#sheet form{background:var(--card);width:100%;max-width:560px;border-radius:20px 20px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
+#sheet h2{font-size:24px;margin-bottom:12px}
+.f{display:block;font-weight:700;font-size:14px;margin-bottom:12px}
+.f input,.f select,.f textarea{display:block;width:100%;margin-top:5px;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);font-size:16px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chk{display:flex;gap:10px;align-items:center;font-weight:700;font-size:15px;margin-bottom:12px;min-height:44px}
+.chk input{width:22px;height:22px}
+.calc{background:var(--bg);border-radius:12px;padding:12px;font-weight:800;margin-bottom:12px}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.acts .btn{flex:1}
+#rprev{max-width:100%;max-height:220px;border-radius:12px;display:none;margin-bottom:12px}
+#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-weight:700;display:none;z-index:10;max-width:90vw}
+</style>
+<div id="sheet"><form id="form" novalidate></form></div>
+<style>
+#login{position:fixed;inset:0;z-index:20;background:var(--plum);color:#fff;display:none;align-items:center;justify-content:center;padding:24px}
+#login.on{display:flex}
+#login .box{width:100%;max-width:380px;text-align:center}
+#login img{width:110px;height:110px;border-radius:50%;background:#fff;margin-bottom:12px}
+#login h2{font-size:30px;margin-bottom:6px}
+#login p{color:#e6d8f3;margin:0 0 18px}
+#login input{display:block;width:100%;padding:14px;border-radius:12px;border:0;font-size:18px;margin-bottom:12px;color:#22122f;background:#fff;text-align:center}
+#login button{width:100%;padding:14px;border-radius:12px;border:0;font-size:18px;font-weight:800;background:var(--gold);color:var(--goldink)}
+#login .lk{background:none;color:#e6d8f3;font-weight:600;font-size:15px;margin-top:10px;text-decoration:underline}
+#login .err{color:#ffb4ab;font-weight:700;min-height:24px;margin-top:10px}
+</style>
+<div id="login" role="dialog" aria-label="Sign in"><div class="box">
+  <img src="logo.png" alt="The Painting Pixie logo">
+  <h2>Painting Pixie</h2>
+  <div id="lgStep1"><p>Enter your email and we’ll send you a sign-in code.</p>
+    <input id="lgEmail" type="email" inputmode="email" autocomplete="email" placeholder="Your email">
+    <button type="button" id="lgSend">Send me a code</button></div>
+  <div id="lgStep2" style="display:none"><p id="lgSent">We’ve emailed you a 6-digit code. It works for 10 minutes.</p>
+    <input id="lgCode" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6-digit code">
+    <button type="button" id="lgGo">Sign in</button>
+    <button type="button" class="lk" id="lgBack">Use a different email or send a new code</button></div>
+  <div class="err" id="lgErr" role="alert"></div>
+</div></div>
+<div id="toast" role="status"></div>
+
+<script src="config.js"></script>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const gbp=n=>'£'+(Number(n)||0).toFixed(2);
+const neg=v=>(+v>0.004?'−':'')+gbp(Math.abs(+v||0));
+const gbp0=n=>{const v=Math.round(Number(n)||0);return(v<0?'−':'')+'£'+Math.abs(v).toLocaleString('en-GB')};
+const pad=n=>String(n).padStart(2,'0');
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())};
+const pd=s=>{const [y,m,d]=String(s||'').split('-').map(Number);return new Date(y,(m||1)-1,d||1)};
+const nice=s=>s?pd(s).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}):'';
+const REVIEW='https://search.google.com/local/writereview?placeid=ChIJ9RzrvqH2gYcR35xDxwANJEE';
+const CATS=['Supplies','Business Development','Paints & glitter','Brushes & equipment','Parking','Travel (not car)','Insurance','Phone','Training','Marketing','Other'];
+const PKGS=['Classic Party (£130)','Ultimate Sparkle (£160)','Hen / adult party (£130)','Glitter bar (£160)','Workshop party','Wedding','Corporate','Fête / event','Other'];
+
+let db=null,assets=null,downloads=null,mcp=null;
+const ACC_ID='1kdwmPqQqHK5XKNA2L4cVpYqm1uDH2mPc';
+const S={home:'',leads:[],trips:[],exp:[],book:[],liab:[],pay:[],sumup:null,fin:{balance:0,date:''},allow:{items:[],from:'2026-06'},rate:55,ready:{trips:false,exp:false,book:false,pay:false,leads:false}};
+let mode='trips',filt='month';const UI={hl:'ytd',kp:'ytd'};
+
+function allowMonths(){if(!S.allow.items.length)return[];const out=[];const cur=today().slice(0,7);let [y,m]=(S.allow.from||cur).split('-').map(Number);for(let i=0;i<120;i++){const k=y+'-'+pad(m);if(k>cur)break;out.push(k);m++;if(m>12){m=1;y++}}return out}
+function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>e.style.display='none',2600)}
+function taxYear(){const d=new Date();const y=d.getMonth()>=5?d.getFullYear():d.getFullYear()-1;return{start:y+'-06-01',end:(y+1)+'-05-31',label:'June '+y+' to May '+(y+1)}}
+
+/* ---------- render ---------- */
+function render(){
+  const ty=taxYear(),m=today().slice(0,7);
+  const cur=today().slice(0,7),from=S.allow.from||'2026-06',inR=x=>(x.date||'')>=from+'-01'&&(x.date||'').slice(0,7)<=cur;
+  const sum=(arr,f=()=>true)=>arr.filter(f).reduce((a,x)=>a+(+x.amount||0),0);
+  const aT=S.allow.items.reduce((a,i)=>a+(+i.amount||0),0),am=allowMonths();
+  const allCosts=sum(S.trips,inR)+sum(S.exp,inR)+am.length*aT;
+  const paidAll=sum(S.pay,x=>(x.date||'')>=from+'-01');
+  const owedTot=allCosts-paidAll;
+  const mT=sum(S.trips,x=>(x.date||'').startsWith(cur)),mE=sum(S.exp,x=>(x.date||'').startsWith(cur)),mA=am.includes(cur)?aT:0,mon0=mT+mE+mA;
+  const bf=owedTot-mon0,owed=owedTot;
+  $('#owedBig').textContent=(owedTot<0?'−':'')+gbp(Math.abs(owedTot));
+  $('#owedMonth').textContent='This month '+gbp(mon0);
+  $('#owedBF').textContent='Brought forward '+(bf<0?'−':'')+gbp(Math.abs(bf));
+  $('#owedDetail').textContent='This month: mileage '+gbp(mT)+' · expenses '+gbp(mE)+' · allowances '+gbp(mA);
+  const FE=S.fin.fees;$('#feeCard').style.display=FE?'block':'none';
+  const MNS=['Jun','Jul','Aug','Sep','Oct','Nov','Dec','Jan','Feb','Mar','Apr','May'],CI=S.fin.curIdx??6,IDX=[...Array(CI+1).keys()];
+  if(FE){const mx=Math.max(1,...FE.m);
+    $('#feeYtd').innerHTML=`${gbp0(FE.ytd)}<small>year to date</small>`;
+    $('#feeList').innerHTML=IDX.map(k=>`<div class="bar"><span>${MNS[k]}</span><i style="width:${Math.max(2,FE.m[k]/mx*100)}%"></i><b>${gbp0(FE.m[k])}</b></div>`).join('')}
+  const KP=S.fin.katPay||[];$('#kpCard').style.display=KP.length?'block':'none';
+  if(KP.length){const opts=[['ytd','Year to date'],...IDX.map(k=>[String(k),MNS[k]])];if(!opts.some(o=>o[0]===UI.kp))UI.kp='ytd';
+    const val=r=>UI.kp==='ytd'?r.ytd:(r.m[+UI.kp]||0);
+    $('#kpChips').innerHTML=opts.map(([k,l])=>`<button data-kp="${k}" class="${UI.kp===k?'on':''}">${esc(l)}</button>`).join('');
+    const tot=KP.reduce((a,r)=>a+val(r),0);
+    $('#kpList').innerHTML=KP.map(r=>`<div class="kv"><span>${esc(r.name)}</span><b>${val(r)?gbp0(val(r)):'–'}</b></div>`).join('')+`<div class="kv tot"><span>Total</span><b>${gbp0(tot)}</b></div>`}
+  const AL=S.fin.accLiab||[];const nd=new Date();const nm=new Date(nd.getFullYear(),nd.getMonth()+1,1);const nmKey=nm.getFullYear()+'-'+pad(nm.getMonth()+1);
+  const dueNow=AL.filter(l=>!l.due||l.due<=nmKey),later=AL.filter(l=>l.due&&l.due>nmKey);
+  const others=[...dueNow,...S.liab.map(l=>({name:l.name||'Liability',amount:+l.amount||0}))];
+  const oth=others.reduce((a,l)=>a+(+l.amount||0),0),paye=+S.fin.paye||0;
+  $('#finKat').textContent=neg(Math.max(owed,0));
+  $('#finPaye').textContent=neg(paye);
+  $('#salS').textContent='What can be paid to Kat from the available balance, after tax: 80% of it, always keeping £150 in the account';
+  $('#othL').textContent='Other liabilities due by the end of '+nm.toLocaleDateString('en-GB',{month:'long'});
+  $('#othS').textContent=(others.length?others.map(l=>l.name+' '+gbp(l.amount)).join(' · '):'None')+(later.length?' · Not due yet: '+later.map(l=>l.name+' '+gbp(l.amount)).join(', '):'');
+  $('#finOth').textContent=neg(oth);
+  const SU=S.sumup,useSU=SU&&typeof SU.balance==='number'&&(!S.fin.read||String(SU.read||'')>=String(S.fin.read));
+  const bank=useSU?SU.balance:(+S.fin.balance||0);
+  const left=bank-Math.max(owed,0)-paye-oth,sal=Math.max(0,+Math.min(left*0.8,left-150).toFixed(2));
+  $('#finSal').textContent=gbp(sal);
+  $('#homeSalV').textContent=gbp(sal);
+  $('#homeVouV').textContent=gbp(+S.fin.vouchers||0);$('#homeVouL').textContent='Forecast vouchers, '+new Date().toLocaleDateString('en-GB',{month:'long'});$('#homeSalL').textContent='Forecast net salary, '+new Date().toLocaleDateString('en-GB',{month:'long'});
+  $('#homeSalS').textContent=sal>0?'After tax, from £'+left.toFixed(2)+' available':'Nothing yet: keeping the £150 minimum in the account';
+  const av=left;
+  $('#bal').textContent=gbp(bank);
+  $('#balDate').textContent=useSU?('SumUp, checked '+nice(String(SU.read).slice(0,10))+(typeof S.fin.balance==='number'&&Math.abs(S.fin.balance-SU.balance)>0.004?' · doesn’t match the accounts ('+gbp(S.fin.balance)+'). Phil’s been told.':' · matches the accounts')):S.fin.src==='accounts'?('SumUp '+(S.fin.balMonth?S.fin.balMonth+' closing balance ':'')+'from the accounts, read '+nice(S.fin.read||S.fin.date)):(S.fin.date?'As at '+nice(S.fin.date):'Not entered yet: tap Update');
+  $('#balDate').style.color=(useSU&&typeof S.fin.balance==='number'&&Math.abs(S.fin.balance-SU.balance)>0.004)?'var(--bad)':'';
+  const HL=S.fin.headlines||[];$('#yrCard').style.display=HL.length?'block':'none';
+  if(HL.length){const f=(n,v)=>v==null?'–':/Events/.test(n)?String(Math.round(v)):gbp0(v);
+    const opts=[['last',S.fin.lastName||'Last month'],['month',S.fin.monthName||'This month'],['ytd','Year to date']];
+    if(!opts.some(o=>o[0]===UI.hl))UI.hl='ytd';
+    $('#yrLabel').textContent='26/27 Accounts';
+    $('#hlChips').innerHTML=opts.map(([k,l])=>`<button data-hl="${k}" class="${UI.hl===k?'on':''}">${esc(l)}</button>`).join('');
+    $('#hlList').innerHTML=HL.map(h=>`<div class="kv"><span>${esc(h.name)}</span><b>${f(h.name,h[UI.hl])}</b></div>`).join('');
+    $('#yrSrc').textContent='Read '+(S.fin.read?nice(S.fin.read):'')+'. This month fills in as the accounts are updated.'}
+  $('#avail').textContent=(av<0?'−':'')+gbp(Math.abs(av));$('#avail').style.color=av<0?'var(--bad)':'';
+  const inTY=x=>x.date>=ty.start&&x.date<=ty.end;
+  const tT=S.trips.filter(inTY),tE=S.exp.filter(inTY);
+  $('#tyLabel').textContent=ty.label;
+  $('#sMiles').textContent=Math.round(tT.reduce((a,t)=>a+(+t.miles||0),0)).toLocaleString('en-GB');
+  $('#sMileAmt').textContent=gbp0(tT.reduce((a,t)=>a+(+t.amount||0),0));
+  $('#sExp').textContent=gbp0(tE.reduce((a,e)=>a+(+e.amount||0),0));
+  $('#sMonth').textContent=gbp0(S.pay.filter(inTY).reduce((a,x)=>a+(+x.amount||0),0));
+  // bookings
+  const t0=today();
+  const up=S.book.filter(b=>b.date>=t0).sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')));
+  const past=S.book.filter(b=>b.date<t0).sort((a,b)=>b.date.localeCompare(a.date));
+  const brow=b=>`<div class="row"><button class="lnk" data-edit="book" data-id="${esc(b.id)}"><span><span class="t">${esc(nice(b.date))}${b.time?' · '+esc(b.time):''}</span><br><span class="s">${esc(b.where||'')}${b.pkg?' · '+esc(b.pkg):''}${b.client?' · '+esc(b.client):''}${b.miles?' · '+esc(b.miles)+' mi, '+gbp(b.mileAmount)+' mileage':''}</span></span><span class="amt">${b.price?gbp0(b.price):''}${b.deposit?'<br><span class="pill paid">deposit</span>':''}</span></button></div>`;
+  $('#homeBook').innerHTML=up.length?up.slice(0,3).map(brow).join(''):`<p class="empty">${S.ready.book?'No upcoming bookings yet. Add one from Bookings.':'Loading…'}</p>`;
+  $('#bookList').innerHTML=up.length?up.map(brow).join(''):`<p class="empty">${S.ready.book?'No upcoming bookings.':'Loading…'}</p>`;
+  $('#pastList').innerHTML=past.length?past.map(brow).join(''):'<p class="empty">None yet.</p>';
+  // money list
+  const src=mode==='trips'?S.trips:mode==='exp'?S.exp:S.pay;
+  const list=src.filter(x=>filt==='all'||(x.date||'').startsWith(cur)).sort((a,b)=>(b.date||'').localeCompare(a.date||''));
+  const ready=mode==='trips'?S.ready.trips:mode==='exp'?S.ready.exp:S.ready.pay;
+  $('#moneyList').innerHTML=list.length?list.map(x=>mode==='trips'
+    ?`<div class="row"><button class="lnk" data-edit="trip" data-id="${esc(x.id)}"><span><span class="t">${esc(nice(x.date))} · ${esc(x.miles)} miles</span><br><span class="s">${esc(x.why||'')}${x.ret?' · return trip':''} · ${esc(x.rate)}p</span></span><span class="amt">${gbp(x.amount)}</span></button></div>`
+    :mode==='exp'?`<div class="row"><button class="lnk" data-edit="exp" data-id="${esc(x.id)}">${x.receipt?`<img class="thumb" alt="" data-rid="${esc(x.receipt)}" src="${blobSrc(x.receipt)}">`:'<span class="thumb"></span>'}<span style="flex:1"><span class="t">${esc(x.what||'Expense')}</span><br><span class="s">${esc(nice(x.date))} · ${esc(x.cat||'')}</span></span><span class="amt">${gbp(x.amount)}</span></button></div>`
+    :`<div class="row"><button class="lnk" data-edit="pay" data-id="${esc(x.id)}"><span><span class="t">${esc(nice(x.date))}</span><br><span class="s">${esc(x.note||'Payment to Kat')}</span></span><span class="amt" style="color:var(--ok)">${gbp(x.amount)}</span></button></div>`).join('')
+    :`<p class="empty">${!ready?'Loading…':filt==='month'?'Nothing this month yet.':'Nothing logged yet.'}</p>`;
+  const openSt=['new','waiting'];const L=S.leads.slice().sort((a,b)=>String(b.found||'').localeCompare(String(a.found||'')));
+  const lo=L.filter(l=>openSt.includes(l.status||'new')),ld=L.filter(l=>!openSt.includes(l.status||'new'));
+  const STL={replied:'You replied',phil:'Asked Phil to comment',no:'Not for you',booked:'Booked! 🎉',posted:'Phil commented',skipped:'Skipped'};
+  const lrow=l=>`<div class="lead" data-lead="${esc(l.id)}"><div class="top"><div><span class="t" style="font-weight:800">${esc(l.what||'Opportunity')}</span><br><span class="s" style="font-size:13px;color:var(--soft)">${esc(l.group||'')}${l.area?' · '+esc(l.area):''}${l.eventDate?' · '+esc(l.eventDate):''}${l.posted?' · posted '+esc(l.posted):''}${l.replies!=null&&l.replies!==''?' · '+esc(l.replies)+' replies':''}</span></div>${l.fit?`<span class="fit ${esc(String(l.fit).toLowerCase())}">${esc(l.fit)}</span>`:''}</div>
+    ${/^https:\/\//.test(l.link||'')?`<div class="where"><span>Post your reply here, in <b>${esc(l.group||'the group')}</b>:</span><a href="${esc(l.link)}" target="_blank" rel="noopener">${esc(l.link.replace(/^https:\/\/(www\.)?/,''))}</a><button class="btn" data-la="copylink">Copy link</button></div>`:''}
+    ${l.katReply?`<div style="font-size:14px;font-weight:700;margin-top:10px">Your reply, ready to paste:</div><div class="reply" style="margin-top:4px">${esc(l.katReply)}</div>`:''}
+    ${l.katNote?`<p style="font-size:13px;margin:6px 0"><b>Your note to Phil:</b> ${esc(l.katNote)}</p>`:''}
+    ${openSt.includes(l.status||'new')?`<div class="lacts">${/^https:\/\//.test(l.link||'')?`<a class="btn pri" href="${esc(l.link)}" target="_blank" rel="noopener" style="text-decoration:none">Open post</a>`:''}${l.katReply?'<button class="btn" data-la="copy">Copy my reply</button>':''}<button class="btn" data-la="replied">I've replied</button><button class="btn" data-la="phil">Phil, please comment</button><button class="btn" data-la="no">Not for me</button><button class="btn" data-la="note">Note for Phil</button></div>`
+    :`<span class="st">${esc(STL[l.status]||l.status)}</span> ${/^https:\/\//.test(l.link||'')?`<a href="${esc(l.link)}" target="_blank" rel="noopener" style="font-size:13px;color:var(--soft)">post ↗</a>`:''} <button class="pill" data-la="reopen" style="border:0">Reopen</button> <button class="pill" data-la="booked" style="border:0">Booked</button>`}</div>`;
+  $('#leadList').innerHTML=lo.length?lo.map(lrow).join(''):`<p class="empty">${S.ready.leads?'No new leads right now.':'Loading…'}</p>`;
+  $('#leadDone').innerHTML=ld.length?ld.map(lrow).join(''):'<p class="empty">None yet.</p>';
+  $('#leadCount').textContent=lo.length?lo.length+' to look at':'';
+  $('#leadBadge').textContent=lo.length?'('+lo.length+')':'';
+  $('#homeLeads').style.display=lo.length?'block':'none';$('#homeLeadsTxt').textContent=lo.length?(lo.length+' to look at'+(lo.filter(l=>String(l.fit).toLowerCase()==='strong').length?', including '+lo.filter(l=>String(l.fit).toLowerCase()==='strong').length+' strong':'')+'.'):'';
+  if(document.activeElement!==$('#rate'))$('#rate').value=S.rate;
+  $('#allowList').innerHTML=S.allow.items.length?S.allow.items.map(i=>`<div class="price"><div>${esc(i.name)}</div><b>${gbp(i.amount)} a month</b></div>`).join('')+`<p style="font-size:13px;color:var(--soft);margin:8px 0 0">Counted from ${esc(pd((S.allow.from||'2026-06')+'-01').toLocaleDateString('en-GB',{month:'long',year:'numeric'}))}.</p>`:'<p class="empty">None set.</p>';
+}
+
+/* ---------- views ---------- */
+function show(v){document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));scrollTo(0,0)}
+document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>show(b.dataset.v)));
+$('#goBook').addEventListener('click',()=>show('book'));
+$('#goLeads').addEventListener('click',()=>show('leads'));
+document.querySelectorAll('[data-m]').forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.m;document.querySelectorAll('[data-m]').forEach(x=>x.classList.toggle('on',x===b));render()}));
+document.querySelectorAll('[data-f]').forEach(b=>b.addEventListener('click',()=>{filt=b.dataset.f;document.querySelectorAll('[data-f]').forEach(x=>x.classList.toggle('on',x===b));render()}));
+
+/* ---------- forms ---------- */
+const sheet=$('#sheet'),form=$('#form');
+function close(){sheet.classList.remove('on');form.innerHTML=''}
+sheet.addEventListener('click',e=>{if(e.target===sheet)close()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&sheet.classList.contains('on'))close()});
+function open(html,onSave,onDel){
+  form.innerHTML=html+`<div class="acts"><button type="button" class="btn" id="fCancel">Cancel</button>${onDel?'<button type="button" class="btn" id="fDel" style="color:var(--bad)">Delete</button>':''}<button type="submit" class="btn pri">Save</button></div>`;
+  sheet.classList.add('on');
+  $('#fCancel').onclick=close;
+  if(onDel)$('#fDel').onclick=()=>confirmBox('Delete this entry? This can’t be undone.',async()=>{await onDel();close()});
+  form.onsubmit=async e=>{e.preventDefault();const b=form.querySelector('[type=submit]');b.disabled=true;try{if(await onSave()!==false)close()}catch(err){toast('Couldn’t save: '+(err&&err.message||'try again'))}b.disabled=false};
+  const f=form.querySelector('input,select');if(f&&!onDel)f.focus();
+}
+function confirmBox(msg,yes){
+  const keep=form.innerHTML?null:true;
+  const wrap=document.createElement('div');wrap.style.cssText='position:fixed;inset:0;background:#0008;display:flex;align-items:center;justify-content:center;z-index:11;padding:20px';
+  wrap.innerHTML=`<div class="card" style="max-width:380px;width:100%;margin:0"><p style="margin:0 0 14px;font-weight:700">${esc(msg)}</p><div class="acts"><button class="btn" data-n>Cancel</button><button class="btn pri" data-y>Yes</button></div></div>`;
+  document.body.appendChild(wrap);
+  wrap.querySelector('[data-n]').onclick=()=>wrap.remove();
+  wrap.querySelector('[data-y]').onclick=async()=>{wrap.remove();await yes()};
+}
+const val=id=>form.querySelector('#'+id).value.trim();
+const need=()=>{if(!db){toast('Still connecting, try again in a moment');return false}return true};
+
+function tripForm(t){
+  t=t||{date:today(),miles:'',ret:true,why:'',rate:S.rate};
+  const bOpts=S.book.slice().sort((a,b)=>b.date.localeCompare(a.date)).slice(0,30).map(b=>`<option value="${esc((b.where||'Booking')+' '+nice(b.date))}">`).join('');
+  open(`<h2>${t.id?'Edit trip':'Log a trip'}</h2>
+  <label class="f">Where was it for?<input id="why" list="bk" value="${esc(t.why)}" placeholder="e.g. Birthday party, Crawley" autocomplete="off"><datalist id="bk">${bOpts}</datalist></label>
+  <div class="two"><label class="f">Date<input id="date" type="date" value="${esc(t.date)}"></label>
+  <label class="f">Miles one way<input id="miles" type="number" inputmode="decimal" step="0.1" min="0" value="${esc(t.ret&&t.miles?t.miles/2:t.miles)}" placeholder="0"></label></div>
+  <label class="chk"><input id="ret" type="checkbox" ${t.ret?'checked':''}> Return trip (doubles the miles)</label>
+  <div class="calc" id="calc"></div>`,async()=>{
+    if(!need())return false;
+    const one=parseFloat(val('miles'));if(!(one>0)){toast('Add the miles');return false}
+    const ret=form.querySelector('#ret').checked,miles=+(ret?one*2:one).toFixed(1),rate=t.id?+t.rate:S.rate;
+    const d={date:val('date')||today(),why:val('why'),miles,ret,rate,amount:+(miles*rate/100).toFixed(2),saved:t.saved||Date.now()};
+    await db.doc('trips/'+(t.id||'t'+Date.now()+Math.random().toString(36).slice(2,6))).set(d);toast(t.id?'Trip updated':'Trip saved: '+gbp(d.amount));
+  },t.id?()=>db.doc('trips/'+t.id).delete():null);
+  const calc=()=>{const one=parseFloat(val('miles'))||0,r=form.querySelector('#ret').checked,mi=r?one*2:one,rate=t.id?+t.rate:S.rate;$('#calc').textContent=`${+mi.toFixed(1)} miles × ${rate}p = ${gbp(mi*rate/100)}`};
+  form.querySelector('#miles').oninput=calc;form.querySelector('#ret').onchange=calc;calc();
+}
+
+function expForm(x){
+  x=x||{date:today(),what:'',cat:CATS[0],amount:''};
+  let file=null;
+  open(`<h2>${x.id?'Edit expense':'Add expense'}</h2>
+  <label class="btn gold" style="display:block;text-align:center;font-size:18px;padding:16px;margin-bottom:12px;cursor:pointer">📷 Take a photo of the receipt<input id="rc" type="file" accept="image/*" capture="environment" style="position:absolute;width:1px;height:1px;opacity:0"></label>
+  <img id="rprev" alt="Receipt">
+  <label class="f">What was it?<input id="what" value="${esc(x.what)}" placeholder="e.g. Glitter refill" autocomplete="off"></label>
+  <div class="two"><label class="f">Amount £<input id="amount" type="number" inputmode="decimal" step="0.01" min="0" value="${esc(x.amount)}" placeholder="0.00"></label>
+  <label class="f">Date<input id="date" type="date" value="${esc(x.date)}"></label></div>
+  <label class="f">Type<select id="cat">${CATS.map(c=>`<option ${c===x.cat?'selected':''}>${esc(c)}</option>`).join('')}</select></label>
+  `,async()=>{
+    if(!need())return false;
+    const amount=parseFloat(val('amount'));if(!(amount>0)){toast('Add the amount');return false}
+    let receipt=x.receipt||'';
+    if(file){if(!assets){toast('Photo upload isn’t available here, saving without it')}else{toast('Uploading photo…');const r=await assets.upload(file);receipt=r.id;x.receiptUrl=r.url}}
+    const d={date:val('date')||today(),what:val('what'),cat:val('cat'),amount:+amount.toFixed(2),receipt,receiptUrl:receipt?(x.receiptUrl||''):'',saved:x.saved||Date.now()};
+    await db.doc('expenses/'+(x.id||'e'+Date.now()+Math.random().toString(36).slice(2,6))).set(d);toast(x.id?'Expense updated':'Expense saved');
+  },x.id?()=>db.doc('expenses/'+x.id).delete():null);
+  const pv=$('#rprev');if(x.receipt){pv.dataset.rid=x.receipt;pv.src=blobSrc(x.receipt);pv.style.display='block'}
+  form.querySelector('#rc').onchange=e=>{file=e.target.files[0]||null;if(file){pv.src=URL.createObjectURL(file);pv.style.display='block'}};
+}
+
+function bookForm(b){
+  b=b||{date:today(),time:'',where:'',client:'',pkg:PKGS[0],price:'',deposit:false,notes:''};
+  open(`<h2>${b.id?'Edit booking':'Add booking'}</h2>
+  <div class="two"><label class="f">Date<input id="date" type="date" value="${esc(b.date)}"></label>
+  <label class="f">Start time<input id="time" type="time" value="${esc(b.time)}"></label></div>
+  <label class="f">Town or venue<input id="where" value="${esc(b.where)}" placeholder="e.g. Horsham Park" autocomplete="off"></label>
+  <label class="f">Client<input id="client" value="${esc(b.client)}" placeholder="Name" autocomplete="off"></label>
+  <div class="two"><label class="f">Package<select id="pkg">${PKGS.map(p=>`<option ${p===b.pkg?'selected':''}>${esc(p)}</option>`).join('')}</select></label>
+  <label class="f">Price £<input id="price" type="number" inputmode="decimal" step="1" min="0" value="${esc(b.price)}"></label></div>
+  <label class="chk"><input id="deposit" type="checkbox" ${b.deposit?'checked':''}> Deposit paid</label>
+  <div class="calc" style="font-weight:600">
+    <label class="f" style="margin-bottom:8px">Miles from home, one way<input id="bmiles" type="number" inputmode="decimal" step="0.1" min="0" value="${esc(b.miles?b.miles/2:'')}" placeholder="0"></label>
+    <a id="maplink" target="_blank" rel="noopener" style="color:var(--ink);font-weight:800">Check the distance on Google Maps ↗</a>
+    <div id="bcalc" style="margin-top:8px;font-weight:800"></div>
+    <div style="font-size:13px;color:var(--soft);margin-top:4px">The return trip is added to your mileage automatically.</div>
+  </div>
+  <label class="f">Notes<textarea id="notes" rows="3">${esc(b.notes)}</textarea></label>`,async()=>{
+    if(!need())return false;
+    const d={date:val('date')||today(),time:val('time'),where:val('where'),client:val('client'),pkg:val('pkg'),price:parseFloat(val('price'))||0,deposit:form.querySelector('#deposit').checked,notes:val('notes'),saved:b.saved||Date.now()};
+    const bid=b.id||'b'+Date.now()+Math.random().toString(36).slice(2,6);
+    const one=parseFloat(val('bmiles'))||0,rate=b.rate||S.rate,miles=+(one*2).toFixed(1);
+    d.miles=miles;d.rate=rate;d.mileAmount=+(miles*rate/100).toFixed(2);
+    await db.doc('bookings/'+bid).set(d);
+    if(miles>0)await db.doc('trips/bk-'+bid).set({date:d.date,why:'Home to '+(d.where||'booking')+' and back'+(d.client?' ('+d.client+')':''),miles,ret:true,rate,amount:d.mileAmount,bookingId:bid,saved:Date.now()});
+    else if(b.id)await db.doc('trips/bk-'+bid).delete();
+    toast((b.id?'Booking updated':'Booking saved')+(miles>0?' · '+miles+' miles, '+gbp(d.mileAmount)+' added to mileage':''));
+  },b.id?async()=>{await db.doc('bookings/'+b.id).delete();await db.doc('trips/bk-'+b.id).delete()}:null);
+  const bm=form.querySelector('#bmiles'),wh=form.querySelector('#where'),ml=form.querySelector('#maplink');
+  const bcalc=()=>{const one=parseFloat(bm.value)||0,rate=b.rate||S.rate,mi=one*2;$('#bcalc').textContent=one?`${+mi.toFixed(1)} miles there and back × ${rate}p = ${gbp(mi*rate/100)} mileage`:'Add the miles to work out the mileage';
+    const dest=wh.value.trim();ml.href='https://www.google.com/maps/dir/?api=1'+(S.home?'&origin='+encodeURIComponent(S.home):'')+(dest?'&destination='+encodeURIComponent(dest):'')+'&travelmode=driving';};
+  bm.oninput=bcalc;wh.oninput=bcalc;bcalc();
+  const pk=form.querySelector('#pkg'),pr=form.querySelector('#price');
+  pk.onchange=()=>{const m=pk.value.match(/£(\d+)/);if(m&&!pr.value)pr.value=m[1]};
+  if(!b.id)pk.onchange();
+}
+
+function finForm(){
+  const rows=S.liab.map(l=>({...l}));
+  const draw=()=>rows.map((l,i)=>`<div class="two" style="grid-template-columns:1fr 110px auto;align-items:end"><label class="f">What<input data-li="${i}" data-k="name" value="${esc(l.name)}" placeholder="e.g. Corporation tax"></label><label class="f">£<input data-li="${i}" data-k="amount" type="number" inputmode="decimal" step="0.01" value="${esc(l.amount)}"></label><button type="button" class="btn" data-rm="${i}" style="margin-bottom:12px" aria-label="Remove">✕</button></div>`).join('');
+  open(`<h2>Company money</h2>
+  <div class="two"><label class="f">Bank balance £<input id="balance" type="number" inputmode="decimal" step="0.01" value="${esc(S.fin.balance||'')}"></label>
+  <label class="f">As at<input id="date" type="date" value="${esc(S.fin.date||today())}"></label></div>
+  <p style="font-size:14px;font-weight:700;margin:4px 0 8px">Other money the company owes</p>
+  <p style="font-size:13px;color:var(--soft);margin:0 0 10px">What's owed to Kat is added automatically. Add anything else set aside, such as tax, payroll or bills.</p>
+  <div id="lr">${draw()}</div>
+  <button type="button" class="btn" id="addL" style="margin-bottom:14px">+ Add a liability</button>`,async()=>{
+    if(!need())return false;
+    await db.doc('settings/finance').set({...S.fin,balance:parseFloat(val('balance'))||0,date:val('date')||today(),src:'manual'});
+    const keep=rows.filter(l=>l.name||+l.amount);
+    for(const l of S.liab)if(!keep.find(k=>k.id===l.id))await db.doc('liabilities/'+l.id).delete();
+    for(const l of keep)await db.doc('liabilities/'+(l.id||'l'+Date.now()+Math.random().toString(36).slice(2,6))).set({name:l.name||'',amount:+(+l.amount||0).toFixed(2)});
+    toast('Company money updated');
+  });
+  const lr=form.querySelector('#lr');
+  lr.addEventListener('input',e=>{const i=e.target.dataset.li;if(i!=null)rows[i][e.target.dataset.k]=e.target.value});
+  lr.addEventListener('click',e=>{const i=e.target.dataset.rm;if(i!=null){rows.splice(i,1);lr.innerHTML=draw()}});
+  form.querySelector('#addL').onclick=()=>{rows.push({name:'',amount:''});lr.innerHTML=draw();lr.querySelector('input:last-of-type')};
+}
+$('#editFin').onclick=()=>finForm();
+$('#editAllow').onclick=()=>{
+  const rows=S.allow.items.map(i=>({...i}));
+  const draw=()=>rows.map((l,i)=>`<div class="two" style="grid-template-columns:1fr 110px auto;align-items:end"><label class="f">What<input data-li="${i}" data-k="name" value="${esc(l.name)}"></label><label class="f">£ a month<input data-li="${i}" data-k="amount" type="number" inputmode="decimal" step="0.01" value="${esc(l.amount)}"></label><button type="button" class="btn" data-rm="${i}" style="margin-bottom:12px" aria-label="Remove">✕</button></div>`).join('');
+  open(`<h2>Monthly allowances</h2><p style="font-size:13px;color:var(--soft);margin:0 0 10px">Added to what's owed to Kat every month.</p><div id="lr">${draw()}</div><button type="button" class="btn" id="addL" style="margin-bottom:12px">+ Add</button>
+  <label class="f">Starting from<input id="pt" type="month" value="${esc(S.allow.from||'2026-06')}"></label>`,async()=>{
+    if(!need())return false;
+    await db.doc('settings/allowances').set({items:rows.filter(r=>r.name||+r.amount).map(r=>({name:r.name||'',amount:+(+r.amount||0).toFixed(2)})),from:val('pt')||'2026-06'});toast('Allowances saved');
+  });
+  const lr=form.querySelector('#lr');
+  lr.addEventListener('input',e=>{const i=e.target.dataset.li;if(i!=null)rows[i][e.target.dataset.k]=e.target.value});
+  lr.addEventListener('click',e=>{const i=e.target.dataset.rm;if(i!=null){rows.splice(i,1);lr.innerHTML=draw()}});
+  form.querySelector('#addL').onclick=()=>{rows.push({name:'',amount:''});lr.innerHTML=draw()};
+};
+function findB64(o,d=0){if(d>6||o==null)return null;if(typeof o==='string')return o.length>500&&/^[A-Za-z0-9+/=\s]+$/.test(o.slice(0,400))?o:null;if(typeof o==='object'){for(const k of Object.keys(o)){const r=findB64(o[k],d+1);if(r)return r}}return null}
+function parseAcc(wb,XLSX){
+  const perfN=wb.SheetNames.filter(n=>/Monthly Performance/i.test(n)).sort().pop();
+  const P=XLSX.utils.sheet_to_json(wb.Sheets[perfN],{header:1,raw:true,defval:null});
+  const find=l=>{for(let k=0;k<P.length;k++){const r=P[k];if(!r)continue;const i=r.findIndex(c=>typeof c==='string'&&c.trim().toLowerCase().startsWith(l));if(i>=0)return{r,i,k}}return null};
+  const MN=['Jun','Jul','Aug','Sep','Oct','Nov','Dec','Jan','Feb','Mar','Apr','May'];
+  const d=new Date();const cm=(d.getMonth()-5+12)%12,lm=(cm+11)%12;
+  const num=v=>typeof v==='number'?v:null;
+  const row=l=>{const f=find(l);if(!f)return null;return{ytd:num(f.r[f.i+1]),m:k=>num(f.r[f.i+2+k])}};
+  const H=[['revenue','Revenue'],['profit','Profit'],['payments to kat','Paid to Kat (salary, costs & dividends)'],['total benefit','Total benefit to Kat'],['average benefit','Average benefit per event'],['number of events','Events']].map(([k,n])=>{const r=row(k);return r?{name:n,ytd:r.ytd,month:r.m(cm),last:r.m(lm)}:null}).filter(Boolean);
+  const cb=find('closing balance');let balance=null,bm=-1;if(cb){for(let k=cm;k>=0;k--){const v=num(cb.r[cb.i+2+k]);if(v!==null){balance=v;bm=k;break}}}
+  const hd=find('monthly performance');const col=(hd?hd.i:0)+2+cm;
+  const ol=find('outstanding liabilities');const accLiab=[];let paye=0,vouchers=0;
+  const MON={jan:1,feb:2,mar:3,apr:4,may:5,jun:6,jul:7,aug:8,sep:9,oct:10,nov:11,dec:12};
+  if(ol){for(let k=ol.k+1;k<P.length;k++){const r=P[k];if(!r)continue;const name=r[ol.i];if(typeof name==='string'&&/^total/i.test(name.trim()))break;const v=num(r[ol.i+2+cm]);if(!name||!v)continue;const nm=String(name).trim().replace(/Corperation/g,'Corporation');
+    if(/paye/i.test(nm))continue;
+    const m=nm.match(/payment in ([A-Za-z]{3})[a-z]*\s*'?(\d{2})/i);const due=m&&MON[m[1].toLowerCase()]?('20'+m[2]+'-'+String(MON[m[1].toLowerCase()]).padStart(2,'0')):null;
+    if(/^vouchers?/i.test(nm))vouchers+=v;
+    accLiab.push({name:nm,amount:+v.toFixed(2),due})}}
+  {const pr=ol?P.slice(ol.k+1).find(r=>r&&typeof r[ol.i]==='string'&&/paye/i.test(r[ol.i])):null;if(pr){const c=num(pr[ol.i+2+cm]),l=cm>0?num(pr[ol.i+2+cm-1]):null;paye=c||l||0}}
+  const fr=find('forecast gross pay'),hr=find('hours:');
+  const salary=fr?num(fr.r[col]):null,hours=hr?num(hr.r[col]):null;
+  const sumRows=(labels)=>{const out=Array(12).fill(0);let ytd=0,any=false;for(const l of labels){const f=find(l);if(!f)continue;any=true;for(let k=0;k<12;k++){const v=num(f.r[f.i+2+k]);if(v)out[k]+=v}}for(let k=0;k<=cm;k++)ytd+=out[k];return any?{m:out.map(v=>+v.toFixed(2)),ytd:+ytd.toFixed(2)}:null};
+  const katPay=[['Salary',['salary']],['Expenses (mileage & costs)',['director non-travel','director travel']],['Dividends',['25/26 dividend paid','26/27 dividend paid']],['Vouchers',['vouchers']]].map(([n,ls])=>{const r=sumRows(ls);return r?{name:n,...r}:null}).filter(Boolean);
+  let fees=null;{const accN=wb.SheetNames.filter(n=>/^\d\d \d\d Accounts$/.test(n.trim())).sort().pop();if(accN){const A=XLSX.utils.sheet_to_json(wb.Sheets[accN],{header:1,raw:true,defval:null});const h=A.findIndex(r=>r&&r.includes('June'));const fr=A.findIndex(r=>r&&r.some(c=>typeof c==='string'&&/^face ?painting fees$/i.test(c.trim())));if(h>=0&&fr>=0){const j0=A[h].indexOf('June');const m=[...Array(12).keys()].map(k=>+(num(A[fr][j0+k])||0).toFixed(2));fees={m,ytd:+m.slice(0,cm+1).reduce((a,b)=>a+b,0).toFixed(2)}}}}
+  const t=new Date(),iso=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');
+  return{katPay,fees,vouchers:+vouchers.toFixed(2),curIdx:cm,paye:+paye.toFixed(2),salary,hours,balance:balance===null?null:+balance.toFixed(2),date:iso,balMonth:bm>=0?MN[bm]:'',src:'accounts',accLiab,headlines:H,monthName:MN[cm],lastName:MN[lm],file:'26/27 Accounts',read:iso};
+}
+async function pullAccounts(quiet){
+  if(!mcp||!db){if(!quiet)need();return}if(pullAccounts.busy)return;pullAccounts.busy=true;const b=$('#pull');b.disabled=true;b.textContent='Reading the accounts…';
+  try{
+    if(!window.XLSX)await new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});
+    const r=await mcp.callTool('Google Drive','download_file_content',{fileId:ACC_ID});
+    const b64=findB64(r&&r.payload!==undefined?r.payload:r);if(!b64)throw new Error('the file came back empty');
+    const wb=XLSX.read(b64.replace(/\s/g,''),{type:'base64'});
+    const F=parseAcc(wb,XLSX);if(typeof F.balance!=='number')throw new Error('couldn’t find the balance in the sheet');
+    await db.doc('settings/finance').set(F);
+    if(!quiet)toast('Updated from the accounts: '+gbp(F.balance));
+  }catch(e){if(!quiet)toast('Couldn’t read the accounts: '+(e&&(e.message||e.code)||'try again'))}
+  pullAccounts.busy=false;
+  b.disabled=false;b.textContent='Refresh from the accounts in Google Drive';
+}
+$('#pull').onclick=()=>pullAccounts(false);
+$('#qTrip').onclick=()=>tripForm();
+$('#qExp').onclick=()=>expForm();
+$('#addBook').onclick=()=>bookForm();
+$('#qBook').onclick=()=>bookForm();
+$('#addMoney').onclick=()=>mode==='trips'?tripForm():mode==='exp'?expForm():payForm();
+document.addEventListener('click',e=>{const b=e.target.closest('[data-edit]');if(!b)return;const id=b.dataset.id,k=b.dataset.edit;
+  if(k==='trip')tripForm(S.trips.find(x=>x.id===id));else if(k==='exp')expForm(S.exp.find(x=>x.id===id));else if(k==='pay')payForm(S.pay.find(x=>x.id===id));else bookForm(S.book.find(x=>x.id===id))});
+
+function payForm(x){
+  const owedNow=+(($('#owedBig').textContent||'').replace(/[^0-9.\-]/g,''))||0;
+  x=x||{date:today(),amount:owedNow>0?owedNow.toFixed(2):'',note:'Payment to Kat'};
+  open(`<h2>${x.id?'Edit payment':'Payment to Kat'}</h2>
+  <div class="two"><label class="f">Amount £<input id="amount" type="number" inputmode="decimal" step="0.01" min="0" value="${esc(x.amount)}"></label>
+  <label class="f">Date paid<input id="date" type="date" value="${esc(x.date)}"></label></div>
+  <label class="f">Note<input id="note" value="${esc(x.note||'')}" autocomplete="off"></label>
+  <p style="font-size:13px;color:var(--soft);margin:0 0 12px">Part payments are fine: anything left over is brought forward.</p>`,async()=>{
+    if(!need())return false;const amount=parseFloat(val('amount'));if(!(amount>0)){toast('Add the amount');return false}
+    await db.doc('payments/'+(x.id||'p'+Date.now()+Math.random().toString(36).slice(2,6))).set({date:val('date')||today(),amount:+amount.toFixed(2),note:val('note'),saved:x.saved||Date.now()});toast('Payment recorded: '+gbp(amount));
+  },x.id?()=>db.doc('payments/'+x.id).delete():null);
+}
+$('#markPaid').onclick=()=>payForm();
+document.addEventListener('click',e=>{const h=e.target.closest('[data-hl]'),k=e.target.closest('[data-kp]');if(h){UI.hl=h.dataset.hl;render()}if(k){UI.kp=k.dataset.kp;render()}});
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-la]');if(!b)return;const card=b.closest('[data-lead]');const l=S.leads.find(x=>x.id===card.dataset.lead);if(!l)return;const a=b.dataset.la;
+  if(a==='copylink'){try{await navigator.clipboard.writeText(l.link);toast('Link copied: paste it into Facebook or your browser')}catch(err){toast('Press and hold the link to copy it')}return}
+  if(a==='copy'){try{await navigator.clipboard.writeText(l.katReply);toast('Reply copied: paste it under the post')}catch(err){toast('Couldn’t copy, press and hold the text instead')}return}
+  if(!need())return;
+  const upd=f=>db.doc('leads/'+l.id).update({...f,katAt:new Date().toISOString()});
+  if(a==='note'){open(`<h2>Note for Phil</h2><p style="font-size:14px;color:var(--soft);margin:0 0 10px">${esc(l.what||'')}</p><label class="f">Your note<textarea id="nt" rows="4" placeholder="e.g. I'm free that day, please reply for me">${esc(l.katNote||'')}</textarea></label>`,async()=>{await upd({katNote:val('nt'),status:'waiting'});toast('Note saved for Phil')});return}
+  const map={replied:'replied',phil:'phil',no:'no',booked:'booked',reopen:'new'};
+  await upd({status:map[a]});toast(a==='phil'?'Phil will be asked to comment':a==='reopen'?'Back in your list':'Saved');
+});
+$('#csv').onclick=async()=>{
+  const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';
+  const rows=[['Type','Date','Description','Category','Miles','Rate (p)','Amount (£)','Receipt']];
+  S.trips.slice().sort((a,b)=>a.date.localeCompare(b.date)).forEach(t=>rows.push(['Mileage',t.date,t.why,'Business mileage',t.miles,t.rate,(+t.amount).toFixed(2),'']));
+  S.exp.slice().sort((a,b)=>a.date.localeCompare(b.date)).forEach(x=>rows.push(['Expense',x.date,x.what,x.cat,'','',(+x.amount).toFixed(2),x.receipt?(x.receiptUrl||'https://drive.google.com/file/d/'+x.receipt+'/view'):'']));
+  allowMonths().forEach(mo=>S.allow.items.forEach(i=>rows.push(['Monthly allowance',mo+'-01',i.name,'Allowance','','',(+i.amount).toFixed(2),''])));
+  S.pay.slice().sort((a,b)=>a.date.localeCompare(b.date)).forEach(x=>rows.push(['Payment to Kat',x.date,x.note||'','Payment','','',(-x.amount).toFixed(2),'']));
+  const data=rows.map(r=>r.map(q).join(',')).join('\r\n');
+  if(downloads){try{await downloads.save({filename:'painting-pixie-mileage-expenses-'+today()+'.csv',data});return}catch(e){}}
+  try{await navigator.clipboard.writeText(data);toast('Copied, paste it into a spreadsheet')}catch(e){toast('Download isn’t available here')}
+};
+const REVMSG="Thank you so much for having me, I loved painting at your event! If you have a moment, a quick Google review would mean the world to me: "+REVIEW+" Kat, The Painting Pixie x";
+function revSheet(){
+  open(`<h2 style="text-align:center">Leave a Google review</h2>
+  <div style="text-align:center"><img src="review-qr.png" alt="QR code for Google reviews" style="width:min(78vw,340px);height:auto;border-radius:16px;background:#fff;padding:10px"></div>
+  <p style="text-align:center;font-weight:700;margin:6px 0 16px">Point your phone camera at the code</p>
+  <div class="acts" style="flex-direction:column">
+    <a class="btn pri" style="text-align:center;text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(REVMSG)}">Send on WhatsApp</a>
+    <button type="button" class="btn" id="rvMsg">Copy a thank-you message with the link</button>
+    <button type="button" class="btn" id="rvLink">Copy just the link</button>
+  </div>
+  <p style="font-size:13px;color:var(--soft);margin:12px 0 0">The message: “${esc(REVMSG)}”</p>`,async()=>{});
+  form.querySelector('[type=submit]').style.display='none';
+  form.querySelector('#fCancel').textContent='Close';
+  form.querySelector('#rvMsg').onclick=async()=>{try{await navigator.clipboard.writeText(REVMSG);toast('Message copied: paste it into a text, email or Facebook')}catch(e){toast('Press and hold the message below to copy it')}};
+  form.querySelector('#rvLink').onclick=async()=>{try{await navigator.clipboard.writeText(REVIEW);toast('Review link copied')}catch(e){toast(REVIEW)}};
+}
+$('#copyReview').onclick=revSheet;$('#qRev').onclick=revSheet;
+$('#homepc').addEventListener('change',async e=>{if(!need())return;S.home=e.target.value.trim().toUpperCase();await db.doc('settings/main').set({rate:S.rate,home:S.home});toast('Home postcode saved')});
+$('#rate').addEventListener('change',async e=>{const r=parseFloat(e.target.value);if(!(r>=0)||!need())return;S.rate=r;await db.doc('settings/main').set({rate:r,home:S.home});toast('Rate set to '+r+'p a mile')});
+
+render();
+
+/* ---------- data ---------- */
+const API=(window.PP_CONFIG&&window.PP_CONFIG.api)||'';
+const TK='pp_token',EM='pp_email';
+let pending=0,loaded=false;
+async function api(action,body={}){
+  if(!API)throw new Error('The app isn’t connected yet');
+  const r=await fetch(API,{method:'POST',body:JSON.stringify({action,token:localStorage.getItem(TK)||'',...body})});
+  const j=await r.json();
+  if(j.error==='signed_out'){localStorage.removeItem(TK);showLogin();throw new Error('Please sign in again')}
+  if(!j.ok)throw new Error(j.error||'Something went wrong');
+  return j;
+}
+const store={c:{},s:{}},LS={col:{},doc:{}};
+const COLLS=['trips','expenses','bookings','payments','leads','liabilities'];
+function getDoc(col,id){return col==='settings'?store.s[id]:(store.c[col]||{})[id]}
+function fireCol(col){const m=store.c[col]||{};(LS.col[col]||[]).forEach(f=>f({docs:Object.keys(m).map(id=>({id,data:()=>m[id]}))}))}
+function fireDoc(path){const [col,id]=path.split('/');const d=getDoc(col,id);(LS.doc[path]||[]).forEach(f=>f({exists:!!d,data:()=>d}))}
+function fireAll(){Object.keys(LS.col).forEach(fireCol);Object.keys(LS.doc).forEach(fireDoc)}
+function setLocal(col,id,d){if(col==='settings'){if(d)store.s[id]=d;else delete store.s[id]}else{const m=store.c[col]=store.c[col]||{};if(d)m[id]=d;else delete m[id];fireCol(col)}fireDoc(col+'/'+id)}
+async function write(fn,undo){pending++;$('#sync').textContent='Saving…';try{await fn();$('#sync').textContent='Saved ✓'}catch(e){undo();$('#sync').textContent='Not saved';throw e}finally{pending--}}
+const dbShim={
+  collection:col=>({onSnapshot(ok){(LS.col[col]=LS.col[col]||[]).push(ok);if(loaded)fireCol(col);return()=>{}}}),
+  doc:path=>{const [col,id]=path.split('/');return{
+    set:d=>{const prev=getDoc(col,id);setLocal(col,id,{...d});return write(()=>api('put',{collection:col,id,data:d}),()=>setLocal(col,id,prev))},
+    update:d=>{const prev=getDoc(col,id);setLocal(col,id,{...(prev||{}),...d});return write(()=>api('put',{collection:col,id,data:d,merge:true}),()=>setLocal(col,id,prev))},
+    delete:async()=>{const prev=getDoc(col,id);if(!prev)return;setLocal(col,id,null);return write(()=>api('delete',{collection:col,id}),()=>setLocal(col,id,prev))},
+    onSnapshot(ok){(LS.doc[path]=LS.doc[path]||[]).push(ok);if(loaded)fireDoc(path);return()=>{}}
+  }}
+};
+async function loadAll(){
+  if(pending)return;
+  try{
+    const j=await api('all');if(pending)return;
+    store.s=j.data.settings||{};
+    COLLS.forEach(c=>{const m={};(j.data[c]||[]).forEach(x=>{const {id,...r}=x;m[id]=r});store.c[c]=m});
+    loaded=true;fireAll();$('#sync').textContent='Saved ✓';
+  }catch(e){if(!loaded)$('#sync').textContent='Can’t reach saved data'}
+}
+setInterval(()=>{if(document.visibilityState==='visible'&&localStorage.getItem(TK))loadAll()},60000);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&localStorage.getItem(TK)&&loaded)loadAll()});
+/* receipts */
+const BLOBS={},BLANK='data:image/gif;base64,R0lGODlhAQABAAAAACw=';
+function blobSrc(id){
+  if(!id)return BLANK;if(BLOBS[id]&&BLOBS[id]!==1)return BLOBS[id];
+  if(!BLOBS[id]){BLOBS[id]=1;api('file',{id}).then(r=>{BLOBS[id]='data:'+(r.type||'image/jpeg')+';base64,'+r.base64;document.querySelectorAll('img[data-rid="'+CSS.escape(id)+'"]').forEach(im=>{im.src=BLOBS[id]})}).catch(()=>{BLOBS[id]=0})}
+  return BLANK;
+}
+function shrink(file){return new Promise((ok,no)=>{const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const k=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok(c.toDataURL('image/jpeg',0.82).split(',')[1])};im.onerror=()=>{URL.revokeObjectURL(u);const fr=new FileReader();fr.onload=()=>ok(String(fr.result).split(',')[1]);fr.onerror=no;fr.readAsDataURL(file)};im.src=u})}
+const assetsShim={async upload(file){const b64=await shrink(file);const r=await api('upload',{name:'receipt-'+today()+'-'+Date.now()+'.jpg',type:'image/jpeg',base64:b64});BLOBS[r.id]='data:image/jpeg;base64,'+b64;return{id:r.id,url:r.url}}};
+const downloadsShim={async save({filename,data}){const u=URL.createObjectURL(new Blob([data],{type:'text/csv'}));const a=document.createElement('a');a.href=u;a.download=filename;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)}};
+const mcpShim={async callTool(){const r=await api('accounts');return{base64:r.base64}}};
+/* sign in */
+function showLogin(){$('#login').classList.add('on');$('#lgStep1').style.display='block';$('#lgStep2').style.display='none';$('#lgEmail').value=localStorage.getItem(EM)||'';$('#lgErr').textContent=''}
+$('#lgSend').onclick=async()=>{const e=$('#lgEmail').value.trim().toLowerCase();if(!/^\S+@\S+\.\S+$/.test(e)){$('#lgErr').textContent='Please enter your email';return}
+  const b=$('#lgSend');b.disabled=true;b.textContent='Sending…';$('#lgErr').textContent='';
+  try{await api('login',{email:e});localStorage.setItem(EM,e);$('#lgStep1').style.display='none';$('#lgStep2').style.display='block';$('#lgSent').textContent='If '+e+' is allowed, we’ve emailed it a 6-digit code. It works for 10 minutes.';$('#lgCode').value='';$('#lgCode').focus()}
+  catch(x){$('#lgErr').textContent=x.message}b.disabled=false;b.textContent='Send me a code'};
+$('#lgGo').onclick=async()=>{const c=$('#lgCode').value.replace(/\D/g,'');if(c.length!==6){$('#lgErr').textContent='The code has 6 digits';return}
+  const b=$('#lgGo');b.disabled=true;b.textContent='Checking…';$('#lgErr').textContent='';
+  try{const r=await api('verify',{email:localStorage.getItem(EM),code:c});localStorage.setItem(TK,r.token);$('#login').classList.remove('on');signedIn(r.email)}
+  catch(x){$('#lgErr').textContent=x.message}b.disabled=false;b.textContent='Sign in'};
+$('#lgCode').addEventListener('keydown',e=>{if(e.key==='Enter')$('#lgGo').click()});
+$('#lgEmail').addEventListener('keydown',e=>{if(e.key==='Enter')$('#lgSend').click()});
+$('#lgBack').onclick=showLogin;
+$('#signout').onclick=()=>confirmBox('Sign out of the app on this phone?',async()=>{try{await api('signout')}catch(e){}localStorage.removeItem(TK);location.reload()});
+let started=false;
+function signedIn(email){$('#whoami').textContent='Signed in as '+(email||localStorage.getItem(EM)||'');if(!started){started=true;startApp()}}
+function boot(){if(!API){$('#sync').textContent='Not connected yet';showLogin();$('#lgErr').textContent='The app isn’t connected to its spreadsheet yet.';return}
+  if(localStorage.getItem(TK))signedIn();else showLogin()}
+
+async function startApp(){
+  db=dbShim;assets=assetsShim;downloads=downloadsShim;mcp=mcpShim;$("#pull").style.display="block";
+
+  const timer=setTimeout(()=>{$('#sync').textContent='Offline: can’t save yet'},10000);
+  if(mcp){setTimeout(()=>pullAccounts(true),1500);setInterval(()=>pullAccounts(true),24*60*60*1000)}
+  if(!db){clearTimeout(timer);$('#sync').textContent='Sign in to save';return}
+  const watch=(col,key)=>db.collection(col).onSnapshot(snap=>{clearTimeout(timer);S[key]=snap.docs.map(d=>({id:d.id,...d.data()}));S.ready[key]=true;$('#sync').textContent='Saved ✓';render()},err=>{clearTimeout(timer);$('#sync').textContent='Can’t reach saved data';});
+  watch('trips','trips');watch('expenses','exp');watch('bookings','book');watch('liabilities','liab');watch('payments','pay');watch('leads','leads');
+  db.doc('settings/allowances').onSnapshot(s=>{if(s.exists){S.allow={items:[],from:'2026-06',...s.data()};render()}},()=>{});
+  db.doc('settings/sumup').onSnapshot(s=>{S.sumup=s.exists?s.data():null;render()},()=>{});
+  db.doc('settings/finance').onSnapshot(s=>{if(s.exists){S.fin=s.data();render()}},()=>{});
+  db.doc('settings/main').onSnapshot(s=>{if(s.exists){const x=s.data();const r=+x.rate;if(r>=0)S.rate=r;S.home=x.home||'';if(document.activeElement!==$('#homepc'))$('#homepc').value=S.home;render()}},()=>{});
+
+  await loadAll();
+}
+boot();
+}
+</script>
+</body>
+</html>
