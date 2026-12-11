@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Painting Pixie</title>
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-title" content="Painting Pixie">
+<meta name="theme-color" content="#3a1858">
+<style>
+body{margin:0;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;background:#3a1858;color:#fff;font:16px/1.5 system-ui,sans-serif;text-align:center;padding:24px;box-sizing:border-box}
+img{width:150px;height:150px;border-radius:50%;box-shadow:0 0 0 4px #e8bf6a}
+a.go{background:#e8bf6a;color:#2a1640;font-weight:800;text-decoration:none;padding:14px 26px;border-radius:14px;font-size:18px}
+p{max-width:340px;color:#dccbee;margin:0;font-size:15px}
+</style>
+</head>
+<body>
+<img src="icon-512.png" alt="The Painting Pixie logo">
+<a class="go" id="go" href="https://claude.ai/artifact/L6k431NY8LFCnuN29sHUYF">Open Painting Pixie</a>
+<p id="tip">To add it to your home screen with Kat's logo: iPhone, tap Share then <b>Add to Home Screen</b>. Android, tap ⋮ then <b>Add to Home screen</b>.</p>
+<script>
+const standalone=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone||location.search.includes('launch=1');
+if(standalone){document.getElementById('tip').textContent='Opening…';location.replace(document.getElementById('go').href)}
+</script>
+</body>
+</html>
