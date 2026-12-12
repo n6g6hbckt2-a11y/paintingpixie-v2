@@ -277,7 +277,7 @@ dt{color:var(--soft);font-size:14px}dd{margin:0;font-weight:700}
     <a class="btn" id="alertsGo" href="#" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none">Subscribe in ntfy</a>
     <p style="font-size:13px;color:var(--soft);margin:10px 0 0">Channel: <span id="alertsTopic" style="user-select:all;font-weight:700">loading…</span> · keep it private</p>
   </div>
-  <div class="card" style="text-align:center"><p id="whoami" style="margin:0 0 10px;color:var(--soft)"></p><p style="margin:0 0 10px;font-size:12px;color:var(--soft)">App version 20261212-1040</p><button class="btn" id="signout" type="button" style="width:100%">Sign out</button></div>
+  <div class="card" style="text-align:center"><p id="whoami" style="margin:0 0 10px;color:var(--soft)"></p><p style="margin:0 0 10px;font-size:12px;color:var(--soft)">App version 20261212-1050</p><button class="btn" id="signout" type="button" style="width:100%">Sign out</button></div>
 </section>
 </main>
 
@@ -431,11 +431,11 @@ function render(){
   $('#finOth').textContent=neg(oth);
   const SU=S.sumup,useSU=SU&&typeof SU.balance==='number'&&(!S.fin.read||String(SU.read||'')>=String(S.fin.read));
   const bank=useSU?SU.balance:(+S.fin.balance||0);
-  const left=bank-Math.max(owed,0)-paye-oth,sal=Math.max(0,+Math.min(left*0.8,left-150).toFixed(2));
-  $('#finSal').textContent=gbp(sal);
+  const left=bank-Math.max(owed,0)-paye-oth,netMax=Math.max(0,Math.min(left*0.8,left-150)),HR=33.62,TAX=0.2,hrs=Math.floor(netMax/(HR*(1-TAX))+1e-9),gross=+(hrs*HR).toFixed(2),sal=+(gross*(1-TAX)).toFixed(2);
+  $('#finSal').textContent=gbp(sal);$('#salS').textContent=sal>0?hrs+' hrs × £'+HR.toFixed(2)+' = '+gbp(gross)+' gross, after 20% tax':'Keeping the £150 minimum in the account';
   $('#homeSalV').textContent=gbp(sal);
   $('#homeVouV').textContent=gbp(+S.fin.vouchers||0);$('#homeVouL').textContent='Forecast vouchers, '+new Date().toLocaleDateString('en-GB',{month:'long'});$('#homeSalL').textContent='Forecast net salary, '+new Date().toLocaleDateString('en-GB',{month:'long'});
-  $('#homeSalS').textContent=sal>0?'After tax, from £'+left.toFixed(2)+' available':'Nothing yet: keeping the £150 minimum in the account';
+  $('#homeSalS').textContent=sal>0?hrs+' hour'+(hrs===1?'':'s')+' × £'+HR.toFixed(2)+' = '+gbp(gross)+' gross, after 20% tax':'Nothing yet: keeping the £150 minimum in the account';
   const av=left;
   $('#bal').textContent=gbp(bank);
   $('#balDate').textContent=useSU?('SumUp, checked '+nice(String(SU.read).slice(0,10))+(typeof S.fin.balance==='number'&&Math.abs(S.fin.balance-SU.balance)>0.004?' · doesn’t match the accounts ('+gbp(S.fin.balance)+'). Phil’s been told.':' · matches the accounts')):S.fin.src==='accounts'?('SumUp '+(S.fin.balMonth?S.fin.balMonth+' closing balance ':'')+'from the accounts, read '+nice(S.fin.read||S.fin.date)):(S.fin.date?'As at '+nice(S.fin.date):'Not entered yet: tap Update');
@@ -874,7 +874,7 @@ async function loadAll(){
 setInterval(()=>{if(document.visibilityState==='visible'&&localStorage.getItem(TK))loadAll()},60000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&localStorage.getItem(TK)&&loaded)loadAll()});
 /* pick up new versions of the app automatically */
-const APP_V='20261212-1040';
+const APP_V='20261212-1050';
 async function checkVersion(){try{if(photoQ>0)return;const v=(await fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.text())).trim();if(v&&v!==APP_V)location.replace(location.pathname+'?v='+v+location.hash)}catch(e){}}
 checkVersion();setInterval(checkVersion,5*60*1000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkVersion()});
 /* pull down to refresh, or tap the status */
