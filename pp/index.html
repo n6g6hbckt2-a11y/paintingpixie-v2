@@ -227,6 +227,17 @@ main{max-width:760px;margin:-52px auto 0;padding:0 14px}
 dl{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;margin:0}
 dt{color:var(--soft);font-size:14px}dd{margin:0;font-weight:700}
 </style>
+<section class="view" id="v-web">
+  <div class="card"><div class="hd"><h2>Website performance</h2><span class="s" id="webRead"></span></div>
+    <p class="s" id="webPeriod" style="margin:0 0 10px"></p>
+    <div class="wk" id="webKpi"></div>
+  </div>
+  <div class="card"><div class="hd"><h2>Clicks from Google, week by week</h2></div><div id="webWeeks"></div><p class="s" id="webWkNote" style="margin:8px 0 0"></p></div>
+  <div class="card"><div class="hd"><h2>Priorities to improve</h2></div><div id="webPri"></div></div>
+  <div class="card"><div class="hd"><h2>Top pages</h2><span class="s">last 28 days</span></div><div id="webPages"></div></div>
+  <div class="card"><div class="hd"><h2>What people searched</h2><span class="s">most seen, last 28 days</span></div><div id="webQ"></div></div>
+  <p class="s" style="text-align:center;margin:6px 0 20px" id="webSrc"></p>
+</section>
 <section class="view" id="v-info">
   <div class="card">
     <div class="hd"><h2>Prices</h2></div>
@@ -280,7 +291,7 @@ dt{color:var(--soft);font-size:14px}dd{margin:0;font-weight:700}
     <a class="btn" id="alertsGo" href="#" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none">Subscribe in ntfy</a>
     <p style="font-size:13px;color:var(--soft);margin:10px 0 0">Channel: <span id="alertsTopic" style="user-select:all;font-weight:700">loading…</span> · keep it private</p>
   </div>
-  <div class="card" style="text-align:center"><p id="whoami" style="margin:0 0 10px;color:var(--soft)"></p><p style="margin:0 0 10px;font-size:12px;color:var(--soft)">App version 20261212-1200</p><button class="btn" id="signout" type="button" style="width:100%">Sign out</button></div>
+  <div class="card" style="text-align:center"><p id="whoami" style="margin:0 0 10px;color:var(--soft)"></p><p style="margin:0 0 10px;font-size:12px;color:var(--soft)">App version 20261212-1430</p><button class="btn" id="signout" type="button" style="width:100%">Sign out</button></div>
 </section>
 </main>
 
@@ -288,7 +299,7 @@ dt{color:var(--soft);font-size:14px}dd{margin:0;font-weight:700}
 <style>
 nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom)}
 nav .in{display:flex;max-width:760px;width:100%}
-nav button{flex:1;border:0;background:none;padding:12px 4px;font-weight:700;font-size:14px;color:var(--soft);min-height:60px}
+nav button{flex:1;border:0;background:none;padding:12px 2px;font-weight:700;font-size:13px;color:var(--soft);min-height:60px}
 nav button.on{color:var(--ink);box-shadow:inset 0 3px 0 var(--gold)}
 </style>
 <nav><div class="in">
@@ -296,6 +307,7 @@ nav button.on{color:var(--ink);box-shadow:inset 0 3px 0 var(--gold)}
   <button data-v="money">Money</button>
   <button data-v="book">Bookings</button>
   <button data-v="leads">Leads <span id="leadBadge"></span></button>
+  <button data-v="web">Website</button>
   <button data-v="info">Info</button>
 </div></nav>
 
@@ -304,6 +316,24 @@ nav button.on{color:var(--ink);box-shadow:inset 0 3px 0 var(--gold)}
 #sheet{position:fixed;inset:0;background:#0008;display:none;align-items:flex-end;justify-content:center;z-index:9}
 #sheet.on{display:flex}
 #leadHist summary::-webkit-details-marker{display:none}
+/* website page */
+.wk{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.wk .t{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px}
+.wk .t b{display:block;font:800 26px/1.1 Manrope,system-ui,sans-serif}
+.wk .t span{display:block;font-size:13px;color:var(--soft);margin-top:4px}
+.wk .t i{font-style:normal;font-size:13px;font-weight:800}
+.up{color:#7fd6a2}.down{color:#ff9a90}
+.wbar{display:grid;grid-template-columns:54px 1fr 34px;gap:8px;align-items:center;font-size:14px;padding:4px 0}
+.wbar i{display:block;height:12px;border-radius:6px;background:var(--gold)}
+.pri{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 10px;background:var(--bg)}
+.pri h3{margin:0 0 6px;font-size:17px;display:flex;gap:8px;align-items:baseline}
+.pri h3 em{font-style:normal;flex:none;font-size:12px;font-weight:800;border-radius:99px;padding:3px 9px}
+.pri .hi{background:#c0392b;color:#fff}.pri .md{background:var(--gold);color:var(--goldink)}.pri .lo{background:#4a3a5c;color:#d9cce6}
+.pri p{margin:4px 0;font-size:15px;line-height:1.45}
+.pri .act{color:var(--ink)}.pri .act b{color:var(--gold)}
+.wrow{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:15px}
+.wrow span:first-child{overflow-wrap:anywhere}.wrow span:last-child{flex:none;color:var(--soft);text-align:right}
+
 /* booking celebration */
 #party{position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 40%,rgba(90,40,130,.96),rgba(18,8,30,.97) 75%);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);overflow:hidden;-webkit-tap-highlight-color:transparent}
 #party.on{display:flex}
@@ -389,7 +419,7 @@ const PKGS=['Classic Party (£130)','Ultimate Sparkle (£160)','Hen / adult part
 
 let db=null,assets=null,downloads=null,mcp=null;
 const ACC_ID='1kdwmPqQqHK5XKNA2L4cVpYqm1uDH2mPc';
-const S={home:'',leads:[],trips:[],exp:[],book:[],liab:[],pay:[],sumup:null,fin:{balance:0,date:''},allow:{items:[],from:'2026-06'},rate:55,ready:{trips:false,exp:false,book:false,pay:false,leads:false}};
+const S={web:null,home:'',leads:[],trips:[],exp:[],book:[],liab:[],pay:[],sumup:null,fin:{balance:0,date:''},allow:{items:[],from:'2026-06'},rate:55,ready:{trips:false,exp:false,book:false,pay:false,leads:false}};
 let mode='trips',filt='month';const UI={hl:'ytd',kp:'ytd'};
 
 function allowMonths(){if(!S.allow.items.length)return[];const out=[];const cur=today().slice(0,7);let [y,m]=(S.allow.from||cur).split('-').map(Number);for(let i=0;i<120;i++){const k=y+'-'+pad(m);if(k>cur)break;out.push(k);m++;if(m>12){m=1;y++}}return out}
@@ -572,6 +602,25 @@ function expForm(x){
 }
 
 
+
+
+/* ---------- website page (data: Settings row "website", refreshed weekly) ---------- */
+function renderWeb(){
+  const W=S.web;if(!W){$('#webKpi').innerHTML='<p class="empty">No website figures yet.</p>';return}
+  const ch=(a,b,lowerBetter)=>{if(b==null||a==null)return'';const d=a-b,good=lowerBetter?d<0:d>0;return `<i class="${d===0?'':good?'up':'down'}">${d>0?'▲':d<0?'▼':''} ${lowerBetter?Math.abs(d).toFixed(1):Math.abs(Math.round(d)).toLocaleString('en-GB')} vs previous</i>`};
+  $('#webRead').textContent=W.read?'Updated '+nice(W.read):'';
+  $('#webPeriod').textContent=W.period||'';
+  const k=[[W.clicks,'clicks from Google',ch(W.clicks,W.clicksPrev)],[ (W.impr||0).toLocaleString('en-GB'),'times seen in Google',ch(W.impr,W.imprPrev)],[W.pos,'average position (lower is better)',ch(W.pos,W.posPrev,true)],[W.reviews&&W.reviews.rating?W.reviews.count+' ★'+W.reviews.rating.toFixed(1):'–','Google reviews'+(W.reviews&&W.reviews.target?' · aim '+W.reviews.target:''),''],[W.dr??'–','Domain Rating (links to the site, out of 100)',''],[W.mapRank||'–','Google Maps, “face painter horsham”','']];
+  $('#webKpi').innerHTML=k.map(x=>`<div class="t"><b>${esc(String(x[0]))}</b><span>${esc(x[1])}</span>${x[2]}</div>`).join('');
+  const wk=W.weekly||[],mx=Math.max(1,...wk.map(w=>w[1]));
+  $('#webWeeks').innerHTML=wk.map(w=>`<div class="wbar"><span>${esc(new Date(w[0]).toLocaleDateString('en-GB',{day:'numeric',month:'short'}))}</span><i style="width:${Math.max(2,w[1]/mx*100)}%"></i><b>${w[1]}</b></div>`).join('');
+  $('#webWkNote').textContent=W.weekNote||'';
+  const tag={High:'hi',Medium:'md',Low:'lo'};
+  $('#webPri').innerHTML=(W.priorities||[]).map((p,i)=>`<div class="pri"><h3><span>${i+1}. ${esc(p.title)}</span><em class="${tag[p.level]||'md'}">${esc(p.level||'')}</em></h3><p>${esc(p.why)}</p><p class="act"><b>Do:</b> ${esc(p.action)}</p>${p.status?`<p class="s">Status: ${esc(p.status)}</p>`:''}</div>`).join('');
+  $('#webPages').innerHTML=(W.pages||[]).map(p=>`<div class="wrow"><span>${esc(p.name)}</span><span>${p.clicks} clicks · ${Number(p.impr).toLocaleString('en-GB')} seen · pos ${p.pos}</span></div>`).join('');
+  $('#webQ').innerHTML=(W.queries||[]).map(q=>`<div class="wrow"><span>${esc(q.q)}</span><span>${Number(q.impr).toLocaleString('en-GB')} seen · pos ${q.pos}</span></div>`).join('');
+  $('#webSrc').textContent=W.source||'';
+}
 
 /* ---------- photos: straight to Google Drive > Painting Pixie > Photos ---------- */
 function photoB64(file){return new Promise((ok,no)=>{
@@ -880,7 +929,7 @@ async function loadAll(){
 setInterval(()=>{if(document.visibilityState==='visible'&&localStorage.getItem(TK))loadAll()},60000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&localStorage.getItem(TK)&&loaded)loadAll()});
 /* pick up new versions of the app automatically */
-const APP_V='20261212-1200';
+const APP_V='20261212-1430';
 async function checkVersion(){try{if(photoQ>0)return;const v=(await fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.text())).trim();if(v&&v!==APP_V)location.replace(location.pathname+'?v='+v+location.hash)}catch(e){}}
 checkVersion();setInterval(checkVersion,5*60*1000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkVersion()});
 /* pull down to refresh, or tap the status */
@@ -933,6 +982,7 @@ async function startApp(){
   watch('trips','trips');watch('expenses','exp');watch('bookings','book');watch('liabilities','liab');watch('payments','pay');watch('leads','leads');
   db.doc('settings/allowances').onSnapshot(s=>{if(s.exists){S.allow={items:[],from:'2026-06',...s.data()};render()}},()=>{});
   db.doc('settings/sumup').onSnapshot(s=>{S.sumup=s.exists?s.data():null;render()},()=>{});
+  db.doc('settings/website').onSnapshot(s=>{S.web=s.exists?s.data():null;renderWeb()},()=>{});
   db.doc('settings/finance').onSnapshot(s=>{if(s.exists){S.fin=s.data();render()}},()=>{});
   db.doc('settings/main').onSnapshot(s=>{if(s.exists){const x=s.data();const r=+x.rate;if(r>=0)S.rate=r;S.home=x.home||'';if(document.activeElement!==$('#homepc'))$('#homepc').value=S.home;render()}},()=>{});
 
