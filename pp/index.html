@@ -259,6 +259,12 @@ dt{color:var(--soft);font-size:14px}dd{margin:0;font-weight:700}
     <div class="hd" style="margin-top:18px"><h3 style="font-size:18px">Monthly allowances</h3><button class="pill" id="editAllow" style="border:0;min-height:32px">Edit</button></div>
     <div id="allowList"></div>
   </div>
+  <div class="card" id="alertsCard"><h2>Phone alerts for new leads</h2>
+    <p style="margin:6px 0 10px;font-size:16px">Get a pop-up on your phone whenever a new Facebook lead arrives, even when the app is closed.</p>
+    <ol style="margin:0 0 12px;padding-left:20px;font-size:16px;line-height:1.5"><li>Install the free <b>ntfy</b> app (App Store or Google Play) and allow notifications.</li><li>Come back here and tap the button below, or in ntfy tap <b>+</b> and paste the channel name.</li></ol>
+    <a class="btn" id="alertsGo" href="#" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none">Subscribe in ntfy</a>
+    <p style="font-size:13px;color:var(--soft);margin:10px 0 0">Channel: <span id="alertsTopic" style="user-select:all;font-weight:700">loading…</span> · keep it private</p>
+  </div>
   <div class="card" style="text-align:center"><p id="whoami" style="margin:0 0 10px;color:var(--soft)"></p><button class="btn" id="signout" type="button" style="width:100%">Sign out</button></div>
 </section>
 </main>
@@ -780,7 +786,9 @@ async function startApp(){
   db.doc('settings/finance').onSnapshot(s=>{if(s.exists){S.fin=s.data();render()}},()=>{});
   db.doc('settings/main').onSnapshot(s=>{if(s.exists){const x=s.data();const r=+x.rate;if(r>=0)S.rate=r;S.home=x.home||'';if(document.activeElement!==$('#homepc'))$('#homepc').value=S.home;render()}},()=>{});
 
+  api('alerts').then(j=>{$('#alertsTopic').textContent=j.topic;$('#alertsGo').href=j.url}).catch(()=>{$('#alertsCard').style.display='none'});
   await loadAll();
+  if(location.hash==='#leads')show('leads');
 }
 boot();
 }
