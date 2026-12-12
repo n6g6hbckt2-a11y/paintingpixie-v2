@@ -277,7 +277,7 @@ dt{color:var(--soft);font-size:14px}dd{margin:0;font-weight:700}
     <a class="btn" id="alertsGo" href="#" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none">Subscribe in ntfy</a>
     <p style="font-size:13px;color:var(--soft);margin:10px 0 0">Channel: <span id="alertsTopic" style="user-select:all;font-weight:700">loading…</span> · keep it private</p>
   </div>
-  <div class="card" style="text-align:center"><p id="whoami" style="margin:0 0 10px;color:var(--soft)"></p><p style="margin:0 0 10px;font-size:12px;color:var(--soft)">App version 20261212-1035</p><button class="btn" id="signout" type="button" style="width:100%">Sign out</button></div>
+  <div class="card" style="text-align:center"><p id="whoami" style="margin:0 0 10px;color:var(--soft)"></p><p style="margin:0 0 10px;font-size:12px;color:var(--soft)">App version 20261212-1040</p><button class="btn" id="signout" type="button" style="width:100%">Sign out</button></div>
 </section>
 </main>
 
@@ -573,6 +573,20 @@ function photoB64(file){return new Promise((ok,no)=>{
   if(keep){const fr=new FileReader();fr.onload=()=>ok({b64:String(fr.result).split(',')[1],type:file.type});fr.onerror=no;fr.readAsDataURL(file);return}
   const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const k=Math.min(1,4000/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok({b64:c.toDataURL('image/jpeg',0.92).split(',')[1],type:'image/jpeg'})};
   im.onerror=()=>{URL.revokeObjectURL(u);const fr=new FileReader();fr.onload=()=>ok({b64:String(fr.result).split(',')[1],type:file.type||'image/jpeg'});fr.onerror=no;fr.readAsDataURL(file)};im.src=u})}
+
+/* name photos after the booking happening now (from an hour before it starts to an hour after it ends), else after who took them */
+function photoName(){
+  const now=new Date(),p=n=>String(n).padStart(2,'0'),day=`${now.getFullYear()}-${p(now.getMonth()+1)}-${p(now.getDate())}`,mins=now.getHours()*60+now.getMinutes();
+  let best=null,bestD=1e9;
+  S.book.filter(b=>b.date===day).forEach(b=>{const m=String(b.time||'').match(/^(\d{1,2}):(\d{2})/);const st=m?(+m[1])*60+(+m[2]):null;
+    if(st===null){if(!best){best=b;bestD=1e8}return}
+    const en=st+Math.round((+b.duration||3)*60);if(mins<st-60||mins>en+60)return;
+    const d=mins<st?st-mins:mins>en?mins-en:0;if(d<bestD){best=b;bestD=d}});
+  const em=String(localStorage.getItem(EM)||'').toLowerCase(),who=em.startsWith('kitkat')?'Kat':em.startsWith('pjdruce')?'Phil':'Painting Pixie';
+  const label=(best&&(best.client||best.where))||who;
+  const clean=String(label).replace(/[\\\/:*?"<>|]+/g,' ').replace(/\s+/g,' ').trim().slice(0,60);
+  return `Photo ${day} ${p(now.getHours())}.${p(now.getMinutes())}.${p(now.getSeconds())} (${clean})`;
+}
 let photoQ=0;
 function pstat(t,stay){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);if(!stay)toast.t=setTimeout(()=>e.style.display='none',3200)}
 async function sendPhotos(files){
@@ -580,7 +594,7 @@ async function sendPhotos(files){
   if(!localStorage.getItem(TK)){toast('Please sign in first');return}
   let done=0,fail=0;photoQ+=files.length;
   for(const f of files){pstat(`Uploading photo${photoQ>1?'s':''}… ${done+1} of ${files.length}`,true);
-    try{const p=await photoB64(f);await api('photo',{type:p.type,base64:p.b64});done++}catch(e){fail++}
+    try{const p=await photoB64(f);await api('photo',{name:photoName(),type:p.type,base64:p.b64});done++}catch(e){fail++}
     photoQ--}
   pstat(fail?`${done} saved, ${fail} didn’t upload. Try again on Wi-Fi?`:(done>1?`${done} photos saved to Drive › Photos ✓`:'Photo saved to Drive › Photos ✓'));
   if(navigator.vibrate&&!fail)navigator.vibrate(25);
@@ -860,7 +874,7 @@ async function loadAll(){
 setInterval(()=>{if(document.visibilityState==='visible'&&localStorage.getItem(TK))loadAll()},60000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&localStorage.getItem(TK)&&loaded)loadAll()});
 /* pick up new versions of the app automatically */
-const APP_V='20261212-1035';
+const APP_V='20261212-1040';
 async function checkVersion(){try{if(photoQ>0)return;const v=(await fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.text())).trim();if(v&&v!==APP_V)location.replace(location.pathname+'?v='+v+location.hash)}catch(e){}}
 checkVersion();setInterval(checkVersion,5*60*1000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkVersion()});
 /* pull down to refresh, or tap the status */
