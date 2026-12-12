@@ -41,7 +41,7 @@ main{max-width:760px;margin:-52px auto 0;padding:0 14px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px}
 .view{display:none}.view.on{display:block}
 </style>
-<header><div class="in"><div class="brand"><img src="logo.png" alt="The Painting Pixie logo" width="64" height="64"><div><h1>Painting Pixie</h1><p id="hello">Bookings, leads, mileage and money</p></div></div><div id="sync">Connecting…</div></div></header>
+<header><div class="in"><div class="brand"><img src="logo.png" alt="The Painting Pixie logo" width="64" height="64"><div><h1>Painting Pixie</h1><p id="hello">Bookings, leads, mileage and money</p></div></div><div style="display:flex;align-items:center;gap:8px"><div id="sync">Connecting…</div><button id="rfr" type="button" aria-label="Refresh" style="border:0;background:var(--gold);color:var(--goldink);font-weight:800;font-size:18px;border-radius:99px;width:40px;height:40px">↻</button></div></div></header>
 
 <main>
 
@@ -265,7 +265,7 @@ dt{color:var(--soft);font-size:14px}dd{margin:0;font-weight:700}
     <a class="btn" id="alertsGo" href="#" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none">Subscribe in ntfy</a>
     <p style="font-size:13px;color:var(--soft);margin:10px 0 0">Channel: <span id="alertsTopic" style="user-select:all;font-weight:700">loading…</span> · keep it private</p>
   </div>
-  <div class="card" style="text-align:center"><p id="whoami" style="margin:0 0 10px;color:var(--soft)"></p><button class="btn" id="signout" type="button" style="width:100%">Sign out</button></div>
+  <div class="card" style="text-align:center"><p id="whoami" style="margin:0 0 10px;color:var(--soft)"></p><p style="margin:0 0 10px;font-size:12px;color:var(--soft)">App version 20261212-0940</p><button class="btn" id="signout" type="button" style="width:100%">Sign out</button></div>
 </section>
 </main>
 
@@ -750,11 +750,15 @@ async function loadAll(){
 }
 setInterval(()=>{if(document.visibilityState==='visible'&&localStorage.getItem(TK))loadAll()},60000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&localStorage.getItem(TK)&&loaded)loadAll()});
+/* pick up new versions of the app automatically */
+const APP_V='20261212-0940';
+async function checkVersion(){try{const v=(await fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.text())).trim();if(v&&v!==APP_V)location.replace(location.pathname+'?v='+v+location.hash)}catch(e){}}
+checkVersion();setInterval(checkVersion,5*60*1000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkVersion()});
 /* pull down to refresh, or tap the status */
 (function(){const tip=document.createElement('div');tip.id='ptr';tip.style.cssText='position:fixed;left:50%;top:8px;transform:translate(-50%,-60px);transition:transform .2s;background:var(--gold);color:var(--goldink);font-weight:800;font-size:14px;padding:8px 14px;border-radius:99px;z-index:20;box-shadow:0 2px 8px #0005';document.body.appendChild(tip);
   let y0=null,dy=0;const show=(t,on)=>{tip.textContent=t;tip.style.transform=on?'translate(-50%,0)':'translate(-50%,-60px)'};
   async function go(){show('Refreshing…',true);await loadAll();show('Up to date ✓',true);setTimeout(()=>show('',false),900)}
-  window.ppRefresh=go;
+  window.ppRefresh=go;$('#rfr').onclick=()=>{if(localStorage.getItem(TK))go();else location.reload()};
   addEventListener('touchstart',e=>{y0=(scrollY<=0&&!document.querySelector('#sheet.on, #login.on'))?e.touches[0].clientY:null;dy=0},{passive:true});
   addEventListener('touchmove',e=>{if(y0===null)return;dy=e.touches[0].clientY-y0;if(dy>20)show(dy>90?'Let go to refresh':'Pull down to refresh',true)},{passive:true});
   addEventListener('touchend',()=>{if(y0===null)return;const d=dy;y0=null;dy=0;if(d>90&&localStorage.getItem(TK))go();else show('',false)});
