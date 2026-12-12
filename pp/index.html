@@ -89,7 +89,9 @@ main{max-width:760px;margin:-52px auto 0;padding:0 14px}
     <button class="qb" id="qRev" style="background:var(--card);color:var(--ink);border:2px solid var(--gold)">⭐ Google review<span style="color:var(--soft)">QR code or link</span></button>
     <button class="qb" id="qTrip">+ Trip<span>Log mileage</span></button>
     <button class="qb" id="qExp">+ Expense<span>Snap a receipt</span></button>
+    <label class="qb" id="qPhoto" style="grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;min-height:64px;cursor:pointer;background:linear-gradient(135deg,#6A2C91,#3a1858);border:2px solid var(--gold)"><span style="color:#fff;font-size:18px;opacity:1;margin:0">📷 Take a photo</span><span style="margin:0;text-align:right">Saves straight to<br>Drive › Photos</span><input id="photoCam" type="file" accept="image/*" capture="environment" hidden></label>
   </div>
+  <p style="text-align:center;margin:-4px 0 14px;font-size:14px"><label style="color:var(--soft);text-decoration:underline;cursor:pointer">or upload photos from your library<input id="photoLib" type="file" accept="image/*" multiple hidden></label></p>
   <div class="card owed" style="padding:16px 18px">
     <small>The company owes Kat</small>
     <div class="big" id="owedBig">£0.00</div>
@@ -265,7 +267,7 @@ dt{color:var(--soft);font-size:14px}dd{margin:0;font-weight:700}
     <a class="btn" id="alertsGo" href="#" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none">Subscribe in ntfy</a>
     <p style="font-size:13px;color:var(--soft);margin:10px 0 0">Channel: <span id="alertsTopic" style="user-select:all;font-weight:700">loading…</span> · keep it private</p>
   </div>
-  <div class="card" style="text-align:center"><p id="whoami" style="margin:0 0 10px;color:var(--soft)"></p><p style="margin:0 0 10px;font-size:12px;color:var(--soft)">App version 20261212-1005</p><button class="btn" id="signout" type="button" style="width:100%">Sign out</button></div>
+  <div class="card" style="text-align:center"><p id="whoami" style="margin:0 0 10px;color:var(--soft)"></p><p style="margin:0 0 10px;font-size:12px;color:var(--soft)">App version 20261212-1020</p><button class="btn" id="signout" type="button" style="width:100%">Sign out</button></div>
 </section>
 </main>
 
@@ -461,10 +463,10 @@ function render(){
     :mode==='exp'?`<div class="row"><button class="lnk" data-edit="exp" data-id="${esc(x.id)}">${x.receipt?`<img class="thumb" alt="" data-rid="${esc(x.receipt)}" src="${blobSrc(x.receipt)}">`:'<span class="thumb"></span>'}<span style="flex:1"><span class="t">${esc(x.what||'Expense')}</span><br><span class="s">${esc(nice(x.date))} · ${esc(x.cat||'')}</span></span><span class="amt">${gbp(x.amount)}</span></button></div>`
     :`<div class="row"><button class="lnk" data-edit="pay" data-id="${esc(x.id)}"><span><span class="t">${esc(nice(x.date))}</span><br><span class="s">${esc(x.note||'Payment to Kat')}</span></span><span class="amt" style="color:var(--ok)">${gbp(x.amount)}</span></button></div>`).join('')
     :`<p class="empty">${!ready?'Loading…':filt==='month'?'Nothing this month yet.':'Nothing logged yet.'}</p>`;
-  const openSt=['new','waiting'];const L=S.leads.slice().sort((a,b)=>String(b.found||'').localeCompare(String(a.found||'')));
+  const openSt=['new','waiting'];const FR={strong:0,partial:1,medium:1,weak:2},fr=l=>FR[String(l.fit||'').toLowerCase()]??3;const L=S.leads.slice().sort((a,b)=>fr(a)-fr(b)||String(b.found||'').localeCompare(String(a.found||'')));
   const lo=L.filter(l=>openSt.includes(l.status||'new')),ld=L.filter(l=>!openSt.includes(l.status||'new'));
   const STL={replied:'You replied',phil:'Asked Phil to comment',no:'Not for you',booked:'Booked! 🎉',posted:'Phil commented',skipped:'Skipped'};
-  const lrow=l=>`<div class="lead" data-lead="${esc(l.id)}"><div class="top"><div><span class="t" style="font-weight:800">${esc(l.what||'Opportunity')}</span><br><span class="s" style="font-size:13px;color:var(--soft)">${esc(l.group||'')}${l.area?' · '+esc(l.area):''}${l.eventDate?' · '+esc(l.eventDate):''}${l.posted?' · posted '+esc(l.posted):''}${l.replies!=null&&l.replies!==''?' · '+esc(l.replies)+' replies':''}</span></div>${l.fit?`<span class="fit ${esc(String(l.fit).toLowerCase())}">${esc(l.fit)}</span>`:''}</div>
+  const lrow=l=>`<div class="lead" data-lead="${esc(l.id)}"><div class="top"><div><span class="t" style="font-weight:800">${esc(l.what||'Opportunity')}</span><br><span class="s" style="font-size:13px;color:var(--soft)">${esc(l.group||'')}${l.area?' · '+esc(l.area):''}${l.eventDate?' · '+esc(l.eventDate):''}${l.posted?' · posted '+esc(l.posted):''}${l.replies!=null&&l.replies!==''?' · '+esc(l.replies)+' replies':''}</span></div>${l.fit?`<span class="fit ${esc(String(l.fit).toLowerCase())}">${esc(/^partial$/i.test(l.fit)?'Medium':l.fit)}</span>`:''}</div>
     ${/^https:\/\//.test(l.link||'')?`<div class="where"><span>Post your reply here, in <b>${esc(l.group||'the group')}</b>:</span><a href="${esc(l.link)}" target="_blank" rel="noopener">${esc(l.link.replace(/^https:\/\/(www\.)?/,''))}</a><button class="btn" data-la="copylink">Copy link</button></div>`:''}
     ${l.katReply?`<div style="font-size:14px;font-weight:700;margin-top:10px">Your reply, ready to paste:</div><div class="reply" style="margin-top:4px">${esc(l.katReply)}</div>`:''}
     ${l.katNote?`<p style="font-size:13px;margin:6px 0"><b>Your note to Phil:</b> ${esc(l.katNote)}</p>`:''}
@@ -553,6 +555,29 @@ function expForm(x){
   form.querySelector('#rc').onchange=e=>{file=e.target.files[0]||null;if(file){pv.src=URL.createObjectURL(file);pv.style.display='block'}};
 }
 
+
+
+/* ---------- photos: straight to Google Drive > Painting Pixie > Photos ---------- */
+function photoB64(file){return new Promise((ok,no)=>{
+  const keep=/^image\/(jpeg|png)$/.test(file.type)&&file.size<=12e6;
+  if(keep){const fr=new FileReader();fr.onload=()=>ok({b64:String(fr.result).split(',')[1],type:file.type});fr.onerror=no;fr.readAsDataURL(file);return}
+  const u=URL.createObjectURL(file),im=new Image();im.onload=()=>{const k=Math.min(1,4000/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);ok({b64:c.toDataURL('image/jpeg',0.92).split(',')[1],type:'image/jpeg'})};
+  im.onerror=()=>{URL.revokeObjectURL(u);const fr=new FileReader();fr.onload=()=>ok({b64:String(fr.result).split(',')[1],type:file.type||'image/jpeg'});fr.onerror=no;fr.readAsDataURL(file)};im.src=u})}
+let photoQ=0;
+function pstat(t,stay){const e=$('#toast');e.textContent=t;e.style.display='block';clearTimeout(toast.t);if(!stay)toast.t=setTimeout(()=>e.style.display='none',3200)}
+async function sendPhotos(files){
+  files=[...files].filter(f=>/^image\//.test(f.type)||/\.(heic|heif|jpe?g|png)$/i.test(f.name));if(!files.length)return;
+  if(!localStorage.getItem(TK)){toast('Please sign in first');return}
+  let done=0,fail=0;photoQ+=files.length;
+  for(const f of files){pstat(`Uploading photo${photoQ>1?'s':''}… ${done+1} of ${files.length}`,true);
+    try{const p=await photoB64(f);await api('photo',{type:p.type,base64:p.b64});done++}catch(e){fail++}
+    photoQ--}
+  pstat(fail?`${done} saved, ${fail} didn’t upload. Try again on Wi-Fi?`:(done>1?`${done} photos saved to Drive › Photos ✓`:'Photo saved to Drive › Photos ✓'));
+  if(navigator.vibrate&&!fail)navigator.vibrate(25);
+}
+$('#photoCam').addEventListener('change',e=>{sendPhotos(e.target.files);e.target.value=''});
+$('#photoLib').addEventListener('change',e=>{sendPhotos(e.target.files);e.target.value=''});
+addEventListener('beforeunload',e=>{if(photoQ>0){e.preventDefault();e.returnValue=''}});
 
 /* ---------- booking celebration: the Painting Pixie flies in and sprinkles pixie dust ---------- */
 const CHEERS=[
@@ -824,8 +849,8 @@ async function loadAll(){
 setInterval(()=>{if(document.visibilityState==='visible'&&localStorage.getItem(TK))loadAll()},60000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&localStorage.getItem(TK)&&loaded)loadAll()});
 /* pick up new versions of the app automatically */
-const APP_V='20261212-1005';
-async function checkVersion(){try{const v=(await fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.text())).trim();if(v&&v!==APP_V)location.replace(location.pathname+'?v='+v+location.hash)}catch(e){}}
+const APP_V='20261212-1020';
+async function checkVersion(){try{if(photoQ>0)return;const v=(await fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.text())).trim();if(v&&v!==APP_V)location.replace(location.pathname+'?v='+v+location.hash)}catch(e){}}
 checkVersion();setInterval(checkVersion,5*60*1000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkVersion()});
 /* pull down to refresh, or tap the status */
 (function(){const tip=document.createElement('div');tip.id='ptr';tip.style.cssText='position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top));transform:translate(-50%,-60px);transition:transform .2s;background:var(--gold);color:var(--goldink);font-weight:800;font-size:14px;padding:8px 14px;border-radius:99px;z-index:20;box-shadow:0 2px 8px #0005';document.body.appendChild(tip);
