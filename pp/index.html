@@ -141,6 +141,10 @@ main{max-width:760px;margin:-52px auto 0;padding:0 14px}
     <div class="chips" id="hlChips"></div><div id="hlList"></div>
     <p style="font-size:13px;color:var(--soft);margin:10px 0 0" id="yrSrc"></p>
   </div>
+  <div class="card" id="feeCard" style="display:none">
+    <div class="hd"><h2>Face painting fees taken</h2><span style="font-size:13px;color:var(--soft)">from the accounts</span></div>
+    <div class="big2" id="feeYtd"></div><div id="feeList"></div>
+  </div>
   <div class="card">
     <div class="hd"><h2>Expenses this year</h2><span class="s" id="tyLabel" style="font-size:13px;color:var(--soft)"></span></div>
     <div class="kv"><span>Mileage <span style="color:var(--soft);font-size:14px">(<span id="sMiles">0</span> miles)</span></span><b id="sMileAmt">£0</b></div>
@@ -150,10 +154,6 @@ main{max-width:760px;margin:-52px auto 0;padding:0 14px}
     <div class="kv"><span>Paid to Kat so far</span><b id="sMonth">£0</b></div>
     <div class="kv tot"><span>Still owed to Kat</span><b id="sOwed">£0</b></div>
     <p style="font-size:13px;color:var(--soft);margin:8px 0 0">Costs the company pays back to Kat. Salary, dividends and vouchers are separate (see Payments to Kat).</p>
-  </div>
-  <div class="card" id="feeCard" style="display:none">
-    <div class="hd"><h2>Face painting fees taken</h2><span style="font-size:13px;color:var(--soft)">from the accounts</span></div>
-    <div class="big2" id="feeYtd"></div><div id="feeList"></div>
   </div>
   <div class="card" id="kpCard" style="display:none">
     <div class="hd"><h2>Payments to Kat</h2><span style="font-size:13px;color:var(--soft)">by type, from the accounts</span></div>
@@ -280,7 +280,7 @@ dt{color:var(--soft);font-size:14px}dd{margin:0;font-weight:700}
     <a class="btn" id="alertsGo" href="#" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none">Subscribe in ntfy</a>
     <p style="font-size:13px;color:var(--soft);margin:10px 0 0">Channel: <span id="alertsTopic" style="user-select:all;font-weight:700">loading…</span> · keep it private</p>
   </div>
-  <div class="card" style="text-align:center"><p id="whoami" style="margin:0 0 10px;color:var(--soft)"></p><p style="margin:0 0 10px;font-size:12px;color:var(--soft)">App version 20261212-1150</p><button class="btn" id="signout" type="button" style="width:100%">Sign out</button></div>
+  <div class="card" style="text-align:center"><p id="whoami" style="margin:0 0 10px;color:var(--soft)"></p><p style="margin:0 0 10px;font-size:12px;color:var(--soft)">App version 20261212-1200</p><button class="btn" id="signout" type="button" style="width:100%">Sign out</button></div>
 </section>
 </main>
 
@@ -880,7 +880,7 @@ async function loadAll(){
 setInterval(()=>{if(document.visibilityState==='visible'&&localStorage.getItem(TK))loadAll()},60000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&localStorage.getItem(TK)&&loaded)loadAll()});
 /* pick up new versions of the app automatically */
-const APP_V='20261212-1150';
+const APP_V='20261212-1200';
 async function checkVersion(){try{if(photoQ>0)return;const v=(await fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.text())).trim();if(v&&v!==APP_V)location.replace(location.pathname+'?v='+v+location.hash)}catch(e){}}
 checkVersion();setInterval(checkVersion,5*60*1000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkVersion()});
 /* pull down to refresh, or tap the status */
