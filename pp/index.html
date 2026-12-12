@@ -186,8 +186,18 @@ main{max-width:760px;margin:-52px auto 0;padding:0 14px}
 .fit{font-size:12px;font-weight:800;border-radius:99px;padding:3px 9px;white-space:nowrap}
 .fit.strong{background:var(--gold);color:var(--goldink)}.fit.partial{background:var(--line)}.fit.weak{border:1px solid var(--line);color:var(--soft)}
 .reply{background:var(--bg);border-radius:12px;padding:12px;margin:10px 0;font-size:15px;white-space:pre-wrap}
-.lacts{display:flex;gap:8px;flex-wrap:wrap}
-.lacts .btn{padding:8px 12px;font-size:14px}
+.lacts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.lacts .btn{min-height:52px;font-size:15px;white-space:nowrap;padding:8px 6px;font-weight:800;border-radius:14px;border:2px solid transparent;text-align:center;display:flex;align-items:center;justify-content:center;gap:6px;box-shadow:0 2px 0 rgba(0,0,0,.35)}
+.lacts .btn:active{transform:translateY(2px);box-shadow:none}
+.lacts .b-open{grid-column:1/-1;background:var(--gold);color:var(--goldink);font-size:17px}
+.lacts .b-copy{grid-column:1/-1;background:#6A2C91;color:#fff;border-color:#9b6cc4}
+.lacts .b-done{background:#1f7a4d;color:#fff}
+.lacts .b-phil{background:#3a1858;color:#fff;border-color:var(--gold)}
+.lacts .b-no{background:transparent;color:#ff9a90;border-color:#ff9a90}
+.lacts .b-note{background:transparent;color:var(--ink);border-color:var(--soft)}
+.where .btn{border:2px solid var(--gold);font-weight:800}
+.lead .hbtn{border:2px solid var(--gold);background:transparent;color:var(--ink);font-weight:800;border-radius:99px;padding:8px 14px;min-height:40px;font-size:14px}
+.lead .hbtn.g{background:var(--gold);color:var(--goldink)}
 .st{font-size:13px;font-weight:800;color:var(--ok)}
 .where{background:color-mix(in srgb,var(--gold) 22%,transparent);border-radius:12px;padding:12px;margin-top:10px;display:grid;gap:8px;font-size:15px}
 .where a{color:var(--ink);font-weight:700;word-break:break-all;font-size:14px}
@@ -267,7 +277,7 @@ dt{color:var(--soft);font-size:14px}dd{margin:0;font-weight:700}
     <a class="btn" id="alertsGo" href="#" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none">Subscribe in ntfy</a>
     <p style="font-size:13px;color:var(--soft);margin:10px 0 0">Channel: <span id="alertsTopic" style="user-select:all;font-weight:700">loading…</span> · keep it private</p>
   </div>
-  <div class="card" style="text-align:center"><p id="whoami" style="margin:0 0 10px;color:var(--soft)"></p><p style="margin:0 0 10px;font-size:12px;color:var(--soft)">App version 20261212-1020</p><button class="btn" id="signout" type="button" style="width:100%">Sign out</button></div>
+  <div class="card" style="text-align:center"><p id="whoami" style="margin:0 0 10px;color:var(--soft)"></p><p style="margin:0 0 10px;font-size:12px;color:var(--soft)">App version 20261212-1025</p><button class="btn" id="signout" type="button" style="width:100%">Sign out</button></div>
 </section>
 </main>
 
@@ -470,8 +480,8 @@ function render(){
     ${/^https:\/\//.test(l.link||'')?`<div class="where"><span>Post your reply here, in <b>${esc(l.group||'the group')}</b>:</span><a href="${esc(l.link)}" target="_blank" rel="noopener">${esc(l.link.replace(/^https:\/\/(www\.)?/,''))}</a><button class="btn" data-la="copylink">Copy link</button></div>`:''}
     ${l.katReply?`<div style="font-size:14px;font-weight:700;margin-top:10px">Your reply, ready to paste:</div><div class="reply" style="margin-top:4px">${esc(l.katReply)}</div>`:''}
     ${l.katNote?`<p style="font-size:13px;margin:6px 0"><b>Your note to Phil:</b> ${esc(l.katNote)}</p>`:''}
-    ${openSt.includes(l.status||'new')?`<div class="lacts">${/^https:\/\//.test(l.link||'')?`<a class="btn pri" href="${esc(l.link)}" target="_blank" rel="noopener" style="text-decoration:none">Open post</a>`:''}${l.katReply?'<button class="btn" data-la="copy">Copy my reply</button>':''}<button class="btn" data-la="replied">I've replied</button><button class="btn" data-la="phil">Phil, please comment</button><button class="btn" data-la="no">Not for me</button><button class="btn" data-la="note">Note for Phil</button></div>`
-    :`<span class="st">${esc(STL[l.status]||l.status)}</span> ${/^https:\/\//.test(l.link||'')?`<a href="${esc(l.link)}" target="_blank" rel="noopener" style="font-size:13px;color:var(--soft)">post ↗</a>`:''} <button class="pill" data-la="reopen" style="border:0">Reopen</button> <button class="pill" data-la="booked" style="border:0">Booked</button>`}</div>`;
+    ${openSt.includes(l.status||'new')?`<div class="lacts">${/^https:\/\//.test(l.link||'')?`<a class="btn b-open" href="${esc(l.link)}" target="_blank" rel="noopener" style="text-decoration:none">↗ Open the post</a>`:''}${l.katReply?'<button class="btn b-copy" data-la="copy">📋 Copy my reply</button>':''}<button class="btn b-done" data-la="replied">✅ I've replied</button><button class="btn b-phil" data-la="phil">🙋 Phil, comment</button><button class="btn b-no" data-la="no">✖ Not for me</button><button class="btn b-note" data-la="note">✏️ Note for Phil</button></div>`
+    :`<span class="st">${esc(STL[l.status]||l.status)}</span> ${/^https:\/\//.test(l.link||'')?`<a href="${esc(l.link)}" target="_blank" rel="noopener" style="font-size:13px;color:var(--soft)">post ↗</a>`:''} <button class="hbtn" data-la="reopen">↩ Reopen</button> <button class="hbtn g" data-la="booked">🎉 Booked</button>`}</div>`;
   $('#leadList').innerHTML=lo.length?lo.map(lrow).join(''):`<p class="empty">${S.ready.leads?'No new leads right now.':'Loading…'}</p>`;
   $('#leadDone').innerHTML=ld.length?ld.map(lrow).join(''):'<p class="empty">None yet.</p>';$('#histN').textContent=ld.length||'';
   $('#leadCount').textContent=lo.length?lo.length+' to look at':'';
@@ -849,7 +859,7 @@ async function loadAll(){
 setInterval(()=>{if(document.visibilityState==='visible'&&localStorage.getItem(TK))loadAll()},60000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&localStorage.getItem(TK)&&loaded)loadAll()});
 /* pick up new versions of the app automatically */
-const APP_V='20261212-1020';
+const APP_V='20261212-1025';
 async function checkVersion(){try{if(photoQ>0)return;const v=(await fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.text())).trim();if(v&&v!==APP_V)location.replace(location.pathname+'?v='+v+location.hash)}catch(e){}}
 checkVersion();setInterval(checkVersion,5*60*1000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkVersion()});
 /* pull down to refresh, or tap the status */
