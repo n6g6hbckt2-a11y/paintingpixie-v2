@@ -420,7 +420,7 @@ function render(){
   const t0=today();
   const up=S.book.filter(b=>b.date>=t0).sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')));
   const past=S.book.filter(b=>b.date<t0).sort((a,b)=>b.date.localeCompare(a.date));
-  const brow=b=>`<div class="row"><button class="lnk" data-edit="book" data-id="${esc(b.id)}"><span><span class="t">${esc(nice(b.date))}${b.time?' · '+esc(b.time):''}${b.duration?' · '+esc(durTxt(+b.duration)):''}</span><br><span class="s">${esc(b.where||'')}${b.pkg?' · '+esc(b.pkg):''}${b.client?' · '+esc(b.client):''}${b.miles?' · '+esc(b.miles)+' mi, '+gbp(b.mileAmount)+' mileage':''}</span></span><span class="amt">${b.price?gbp0(b.price):''}${b.deposit?'<br><span class="pill paid">deposit</span>':''}</span></button></div>`;
+  const brow=b=>`<div class="row"><button class="lnk" data-edit="book" data-id="${esc(b.id)}"><span><span class="t">${esc(nice(b.date))}${b.time?' · '+esc(b.time):''}${b.duration?' · '+esc(durTxt(+b.duration)):''}</span>${b.client?'<br><span class="t">'+esc(b.client)+'</span>':''}<br><span class="s">${esc(b.where||'')}${b.pkg?' · '+esc(b.pkg):''}${b.miles?' · '+esc(b.miles)+' mi, '+gbp(b.mileAmount)+' mileage':''}</span></span><span class="amt">${b.price?gbp0(b.price):''}${b.deposit?'<br><span class="pill paid">deposit</span>':''}</span></button></div>`;
   $('#homeBook').innerHTML=up.length?up.slice(0,3).map(brow).join(''):`<p class="empty">${S.ready.book?'No upcoming bookings yet. Add one from Bookings.':'Loading…'}</p>`;
   $('#bookList').innerHTML=up.length?up.map(brow).join(''):`<p class="empty">${S.ready.book?'No upcoming bookings.':'Loading…'}</p>`;
   $('#pastList').innerHTML=past.length?past.map(brow).join(''):'<p class="empty">None yet.</p>';
