@@ -292,7 +292,7 @@ dt{color:var(--soft);font-size:14px}dd{margin:0;font-weight:700}
     <a class="btn" id="alertsGo" href="#" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none">Subscribe in ntfy</a>
     <p style="font-size:13px;color:var(--soft);margin:10px 0 0">Channel: <span id="alertsTopic" style="user-select:all;font-weight:700">loading…</span> · keep it private</p>
   </div>
-  <div class="card" style="text-align:center"><p id="whoami" style="margin:0 0 10px;color:var(--soft)"></p><p style="margin:0 0 10px;font-size:12px;color:var(--soft)">App version 20261212-2118</p><button class="btn" id="signout" type="button" style="width:100%">Sign out</button></div>
+  <div class="card" style="text-align:center"><p id="whoami" style="margin:0 0 10px;color:var(--soft)"></p><p style="margin:0 0 10px;font-size:12px;color:var(--soft)">App version 20261212-2121</p><button class="btn" id="signout" type="button" style="width:100%">Sign out</button></div>
 </section>
 </main>
 
@@ -317,6 +317,7 @@ nav button.on{color:var(--ink);box-shadow:inset 0 3px 0 var(--gold)}
 #sheet{position:fixed;inset:0;background:#0008;display:none;align-items:flex-end;justify-content:center;z-index:9}
 #sheet.on{display:flex}
 #leadHist summary::-webkit-details-marker{display:none}
+.row:has(.paybtn){flex-wrap:wrap}.paybtn{flex:1 1 100%;margin:8px 0 2px;min-height:46px;border-radius:12px;border:2px solid #2e9e5b;background:transparent;color:#7fd6a2;font-weight:800;font-size:15px}
 /* website page */
 .wk{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .wk .t{background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:12px}
@@ -497,7 +498,7 @@ function render(){
   const t0=today();
   const up=S.book.filter(b=>b.date>=t0).sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')));
   const past=S.book.filter(b=>b.date<t0).sort((a,b)=>b.date.localeCompare(a.date));
-  const brow=b=>`<div class="row"><button class="lnk" data-edit="book" data-id="${esc(b.id)}"><span><span class="t">${esc(nice(b.date))}${b.time?' · '+esc(b.time):''}${b.duration?' · '+esc(durTxt(+b.duration)):''}</span>${b.client?'<br><span class="t">'+esc(b.client)+'</span>':''}<br><span class="s">${esc(b.where||'')}${b.pkg?' · '+esc(b.pkg):''}${b.miles?' · '+esc(b.miles)+' mi, '+gbp(b.mileAmount)+' mileage':''}</span></span><span class="amt">${b.price?gbp0(b.price):''}${b.paid?'<br><span class="pill" style="background:#2e9e5b;color:#fff">done &amp; paid ✓</span>':b.date<today()?'<br><span class="pill" style="background:var(--gold);color:var(--goldink)">awaiting payment</span>':b.deposit?'<br><span class="pill paid">deposit</span>':''}</span></button></div>`;
+  const brow=b=>`<div class="row"><button class="lnk" data-edit="book" data-id="${esc(b.id)}"><span><span class="t">${esc(nice(b.date))}${b.time?' · '+esc(b.time):''}${b.duration?' · '+esc(durTxt(+b.duration)):''}</span>${b.client?'<br><span class="t">'+esc(b.client)+'</span>':''}<br><span class="s">${esc(b.where||'')}${b.pkg?' · '+esc(b.pkg):''}${b.miles?' · '+esc(b.miles)+' mi, '+gbp(b.mileAmount)+' mileage':''}</span></span><span class="amt">${b.price?gbp0(b.price):''}${b.paid?'<br><span class="pill" style="background:#2e9e5b;color:#fff">done &amp; paid ✓</span>':b.date<today()?'<br><span class="pill" style="background:var(--gold);color:var(--goldink)">awaiting payment</span>':b.deposit?'<br><span class="pill paid">deposit</span>':''}</span></button>${!b.paid&&b.date<=today()?`<button class="paybtn" data-paid="${esc(b.id)}">✓ Mark done &amp; paid</button>`:''}</div>`;
   $('#homeBook').innerHTML=up.length?up.slice(0,3).map(brow).join(''):`<p class="empty">${S.ready.book?'No upcoming bookings yet. Add one from Bookings.':'Loading…'}</p>`;
   $('#bookList').innerHTML=up.length?up.map(brow).join(''):`<p class="empty">${S.ready.book?'No upcoming bookings.':'Loading…'}</p>`;
   $('#pastList').innerHTML=past.length?past.map(brow).join(''):'<p class="empty">None yet.</p>';
@@ -836,6 +837,7 @@ $('#qExp').onclick=()=>expForm();
 $('#addBook').onclick=()=>bookForm();
 $('#qBook').onclick=()=>bookForm();
 $('#addMoney').onclick=()=>mode==='trips'?tripForm():mode==='exp'?expForm():payForm();
+document.addEventListener('click',async e=>{const p=e.target.closest('[data-paid]');if(!p)return;e.stopPropagation();p.disabled=true;p.textContent='Saving…';try{await db.doc('bookings/'+p.dataset.paid).update({paid:true});toast('Marked as done & paid ✓')}catch(x){p.disabled=false;p.textContent='✓ Mark done & paid';toast('Not saved, try again')}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-edit]');if(!b)return;const id=b.dataset.id,k=b.dataset.edit;
   if(k==='trip')tripForm(S.trips.find(x=>x.id===id));else if(k==='exp')expForm(S.exp.find(x=>x.id===id));else if(k==='pay')payForm(S.pay.find(x=>x.id===id));else bookForm(S.book.find(x=>x.id===id))});
 
@@ -936,7 +938,7 @@ async function loadAll(){
 setInterval(()=>{if(document.visibilityState==='visible'&&localStorage.getItem(TK))loadAll()},60000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&localStorage.getItem(TK)&&loaded)loadAll()});
 /* pick up new versions of the app automatically */
-const APP_V='20261212-2118';
+const APP_V='20261212-2121';
 async function checkVersion(){try{if(photoQ>0)return;const v=(await fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.text())).trim();if(v&&v!==APP_V)location.replace(location.pathname+'?v='+v+location.hash)}catch(e){}}
 checkVersion();setInterval(checkVersion,5*60*1000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkVersion()});
 /* pull down to refresh, or tap the status */
