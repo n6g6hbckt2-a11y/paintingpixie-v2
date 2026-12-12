@@ -265,7 +265,7 @@ dt{color:var(--soft);font-size:14px}dd{margin:0;font-weight:700}
     <a class="btn" id="alertsGo" href="#" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none">Subscribe in ntfy</a>
     <p style="font-size:13px;color:var(--soft);margin:10px 0 0">Channel: <span id="alertsTopic" style="user-select:all;font-weight:700">loading…</span> · keep it private</p>
   </div>
-  <div class="card" style="text-align:center"><p id="whoami" style="margin:0 0 10px;color:var(--soft)"></p><p style="margin:0 0 10px;font-size:12px;color:var(--soft)">App version 20261212-0950</p><button class="btn" id="signout" type="button" style="width:100%">Sign out</button></div>
+  <div class="card" style="text-align:center"><p id="whoami" style="margin:0 0 10px;color:var(--soft)"></p><p style="margin:0 0 10px;font-size:12px;color:var(--soft)">App version 20261212-1005</p><button class="btn" id="signout" type="button" style="width:100%">Sign out</button></div>
 </section>
 </main>
 
@@ -289,6 +289,31 @@ nav button.on{color:var(--ink);box-shadow:inset 0 3px 0 var(--gold)}
 #sheet{position:fixed;inset:0;background:#0008;display:none;align-items:flex-end;justify-content:center;z-index:9}
 #sheet.on{display:flex}
 #leadHist summary::-webkit-details-marker{display:none}
+/* booking celebration */
+#party{position:fixed;inset:0;z-index:30;display:none;align-items:center;justify-content:center;background:radial-gradient(circle at 50% 40%,rgba(90,40,130,.96),rgba(18,8,30,.97) 75%);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);overflow:hidden;-webkit-tap-highlight-color:transparent}
+#party.on{display:flex}
+#party .msg{text-align:center;color:#fff;padding:0 24px;transform:scale(.3);opacity:0;transition:transform .5s cubic-bezier(.3,1.7,.5,1) .9s,opacity .3s .9s;margin-top:150px}
+#party.go .msg{transform:scale(1);opacity:1}
+#party .boom{font:900 clamp(40px,13vw,64px)/1.05 Manrope,system-ui,sans-serif;color:var(--gold);text-shadow:0 0 18px rgba(232,191,106,.8),0 4px 0 #8a5a12;letter-spacing:1px;animation:boomwob .5s ease-in-out 1.4s 3 alternate}
+@keyframes boomwob{from{transform:rotate(-4deg) scale(1)}to{transform:rotate(4deg) scale(1.08)}}
+#party .line{font-size:22px;font-weight:800;margin-top:12px}
+#party .det{font-size:15px;color:#e9dcf5;margin-top:10px}
+#party .tap{font-size:13px;color:#c2b2d2;margin-top:22px}
+#pfairy{position:absolute;left:0;top:0;width:140px;height:152px;transform-style:preserve-3d;offset-rotate:0deg}
+#pfairy img{position:absolute;inset:0;width:100%;height:100%;filter:drop-shadow(0 6px 6px rgba(0,0,0,.4))}
+#pfairy .fb{filter:drop-shadow(0 0 10px rgba(255,214,120,.7)) drop-shadow(0 6px 6px rgba(0,0,0,.4))}
+#pfairy .fw{transform-origin:60% 38.7%;animation:pflap .14s ease-in-out infinite alternate}
+#pfairy .fw2{transform-origin:60% 38.7%;opacity:.8;filter:brightness(.55);animation:pflap2 .14s ease-in-out infinite alternate}
+#pfairy .fa{transform-origin:42.9% 30.3%;animation:pwave .4s ease-in-out infinite}
+#pfairy .fl{transform-origin:64% 75.8%;animation:pkick .7s ease-in-out infinite alternate}
+@keyframes pflap{from{transform:rotateY(0)}to{transform:rotateY(68deg)}}
+@keyframes pflap2{from{transform:translate(-3px,-3px) rotateY(-25deg)}to{transform:translate(-3px,-3px) rotateY(-80deg)}}
+@keyframes pwave{0%,100%{transform:rotate(-28deg)}50%{transform:rotate(18deg)}}
+@keyframes pkick{from{transform:rotate(-7deg)}to{transform:rotate(9deg)}}
+#party i.pd{position:absolute;left:var(--x);top:var(--y);width:var(--s);height:var(--s);background:var(--c);border-radius:50%;box-shadow:0 0 8px var(--c);pointer-events:none;animation:pdust var(--t) ease-out forwards}
+#party i.pd.st{border-radius:0;clip-path:polygon(50% 0,61% 39%,100% 50%,61% 61%,50% 100%,39% 61%,0 50%,39% 39%)}
+@keyframes pdust{0%{transform:translate(0,0) scale(1);opacity:1}100%{transform:translate(var(--dx),var(--dy)) scale(.2) rotate(200deg);opacity:0}}
+
 #sheet form{background:var(--card);width:100%;max-width:560px;border-radius:20px 20px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
 #sheet h2{font-size:24px;margin-bottom:12px}
 .f{display:block;font-weight:700;font-size:14px;margin-bottom:12px}
@@ -329,6 +354,8 @@ nav button.on{color:var(--ink);box-shadow:inset 0 3px 0 var(--gold)}
 </div></div>
 <div id="toast" role="status"></div>
 
+<div id="party" aria-live="polite"><div id="pfairy" aria-hidden="true"><img class="fw2" src="fairy-wing.webp" alt=""><img class="fw" src="fairy-wing.webp" alt=""><img class="fl" src="fairy-legs.webp" alt=""><img class="fb" src="fairy-body.webp" alt=""><img class="fa" src="fairy-arm.webp" alt=""></div>
+<div class="msg"><div class="boom" id="pboom">BOOM!!!</div><div class="line" id="pline"></div><div class="det" id="pdet"></div><div class="tap">Tap anywhere to carry on</div></div></div>
 <script src="config.js?v=2"></script>
 <script>
 {
@@ -526,6 +553,49 @@ function expForm(x){
   form.querySelector('#rc').onchange=e=>{file=e.target.files[0]||null;if(file){pv.src=URL.createObjectURL(file);pv.style.display='block'}};
 }
 
+
+/* ---------- booking celebration: the Painting Pixie flies in and sprinkles pixie dust ---------- */
+const CHEERS=[
+ ['BOOM!!!','Another booking in the bag. Somebody stop this woman 🎉'],
+ ['KER-CHING!','The glitter fund thanks you for your service ✨'],
+ ['YAAAS KAT!','Picasso who? Never heard of him 🖌️'],
+ ['BOOKED IT!','Another tiny human about to become a tiger. Your work here is done 🐯'],
+ ['WHOOP WHOOP!','Glitter levels critical. Hoover on standby ✨'],
+ ['GET IN!','Kettle on, feet up. You’ve earned a biscuit. Maybe two 🍪'],
+ ['SHE’S ON FIRE!','Somebody call the fire brigade (no, wait, it’s just face paint) 🔥'],
+ ['LEGEND!','Diary filling up faster than a toddler’s nappy 👶'],
+ ['BOSS MOVE!','The other face painters are quaking in their wellies 😏'],
+ ['OOH LA LA!','Ka-ching! That’s another bottle of fizz in the forecast 🥂'],
+ ['BOOM!!!','At this rate you’ll need a second paintbrush. Living the dream 💜'],
+ ['SPARKLE ALERT!','Warning: this booking may cause excessive glitter in someone’s car for 6–8 weeks ✨'],
+ ['HIGH FIVE!','Phil says “nice one”. The pixie says “obviously” 🧚'],
+ ['WAHEY!','Unicorns booked, butterflies booked, Kat… unstoppable 🦄'],
+ ['NAILED IT!','Another happy face incoming (and that’s before you’ve even painted it) 😄']];
+const DUSTC=['#FFD24F','#FFF3B0','#FF8FD8','#C9A7FF','#8FF0FF','#FFFFFF','#e8bf6a'];
+function chime(){try{const ac=new (window.AudioContext||window.webkitAudioContext)(),t=ac.currentTime+.02,g=ac.createGain();g.gain.value=.07;g.connect(ac.destination);
+  [1046.5,1318.5,1568,2093].forEach((f,i)=>{const o=ac.createOscillator(),e=ac.createGain();o.type='triangle';o.frequency.value=f;e.gain.setValueAtTime(.0001,t+i*.09);e.gain.exponentialRampToValueAtTime(1,t+i*.09+.01);e.gain.exponentialRampToValueAtTime(.0001,t+i*.09+.5);o.connect(e);e.connect(g);o.start(t+i*.09);o.stop(t+i*.09+.55)});setTimeout(()=>ac.close&&ac.close(),1500)}catch(e){}}
+function celebrate(bk){
+  const P=$('#party'),F=$('#pfairy'),still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let used=[];try{used=JSON.parse(localStorage.getItem('pp_cheers')||'[]')}catch(e){}if(used.length>=CHEERS.length)used=used.slice(-1);const left=CHEERS.map((_,i)=>i).filter(i=>!used.includes(i)),pick=left[Math.random()*left.length|0];used.push(pick);localStorage.setItem('pp_cheers',JSON.stringify(used));const ch=CHEERS[pick];$('#pboom').textContent=ch[0];$('#pline').textContent=ch[1];
+  $('#pdet').textContent=[nice(bk.date)+(bk.time?' · '+bk.time:''),bk.client||bk.where,bk.price?gbp0(bk.price):''].filter(Boolean).join(' · ');
+  P.classList.remove('go');P.classList.add('on');void P.offsetWidth;P.classList.add('go');
+  if(navigator.vibrate)navigator.vibrate([30,40,30]);chime();
+  const W=innerWidth,H=innerHeight,FW=140,FH=152,t0=performance.now(),dur=still?1:2600;let raf=0,last=0,alive=true,n=0;
+  const dust=(x,y,k,spread,up)=>{for(let i=0;i<k&&n<160;i++){n++;const d=document.createElement('i');d.className='pd'+(Math.random()<.4?' st':'');const a=Math.random()*6.283,r=spread*(.3+Math.random()*.7),sz=4+Math.random()*9,t=.9+Math.random()*1.1;
+    d.style.cssText=`--x:${x}px;--y:${y}px;--dx:${Math.cos(a)*r}px;--dy:${Math.sin(a)*r+(up||0)}px;--s:${sz}px;--c:${DUSTC[Math.random()*DUSTC.length|0]};--t:${t}s`;P.appendChild(d);setTimeout(()=>{d.remove();n--},t*1000+60)}};
+  // flight: swoop in from the left, loop round the middle, settle above the message
+  const pt=u=>{const cx=W/2-FW/2,cy=H*.3-FH/2;if(u<.55){const v=u/.55,e=1-Math.pow(1-v,2);return[-FW+(cx+60+FW)*e,H*.75-(H*.75-cy)*e-Math.sin(v*Math.PI)*90]}
+    const v=(u-.55)/.45,a=v*Math.PI*2;return[cx+60*Math.cos(a)*(1-v),cy-40*Math.sin(a)*(1-v)]};
+  function step(now){if(!alive)return;const u=Math.min(1,(now-t0)/dur),[x,y]=pt(u),hov=u>=1?Math.sin(now/300)*6:0;
+    F.style.transform=`translate(${x}px,${y+hov}px) scaleX(-1)`;
+    if(now-last>40){dust(x+FW*.87,y+FH*.13,u<1?3:2,30,40);last=now}
+    if(u>=1&&!step.boomed){step.boomed=1;for(let k=0;k<5;k++)setTimeout(()=>dust(W/2,H*.3+60,22,160,-20),k*160)}
+    raf=requestAnimationFrame(step)}
+  step.boomed=0;raf=requestAnimationFrame(step);
+  const close=()=>{if(!alive)return;alive=false;cancelAnimationFrame(raf);P.classList.remove('on','go');P.querySelectorAll('i.pd').forEach(d=>d.remove());P.onclick=null};
+  setTimeout(()=>{P.onclick=close},600);setTimeout(close,9000);
+}
+
 const DURS=[0.5,1,1.5,2,2.5,3,3.5,4,5,6,7,8];
 const durTxt=h=>h<1?h*60+' mins':(h===1?'1 hour':(h%1?Math.floor(h)+'½':h)+' hours');
 function bookForm(b){
@@ -555,6 +625,7 @@ function bookForm(b){
     await db.doc('bookings/'+bid).set(d);
     if(miles>0)await db.doc('trips/bk-'+bid).set({date:d.date,why:'Home to '+(d.where||'booking')+' and back'+(d.client?' ('+d.client+')':''),miles,ret:true,rate,amount:d.mileAmount,bookingId:bid,saved:Date.now()});
     else if(b.id)await db.doc('trips/bk-'+bid).delete();
+    if(!b.id)setTimeout(()=>celebrate(d),350);
     toast((b.id?'Booking updated':'Booking saved')+(miles>0?' · '+miles+' miles, '+gbp(d.mileAmount)+' added to mileage':''));
   },b.id?async()=>{await db.doc('bookings/'+b.id).delete();await db.doc('trips/bk-'+b.id).delete()}:null);
   const bm=form.querySelector('#bmiles'),wh=form.querySelector('#where'),ml=form.querySelector('#maplink');
@@ -753,7 +824,7 @@ async function loadAll(){
 setInterval(()=>{if(document.visibilityState==='visible'&&localStorage.getItem(TK))loadAll()},60000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&localStorage.getItem(TK)&&loaded)loadAll()});
 /* pick up new versions of the app automatically */
-const APP_V='20261212-0950';
+const APP_V='20261212-1005';
 async function checkVersion(){try{const v=(await fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.text())).trim();if(v&&v!==APP_V)location.replace(location.pathname+'?v='+v+location.hash)}catch(e){}}
 checkVersion();setInterval(checkVersion,5*60*1000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkVersion()});
 /* pull down to refresh, or tap the status */
