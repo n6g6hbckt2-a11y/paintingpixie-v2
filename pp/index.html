@@ -142,12 +142,13 @@ main{max-width:760px;margin:-52px auto 0;padding:0 14px}
   </div>
   <div class="card">
     <div class="hd"><h2>This year</h2><span class="s" id="tyLabel" style="font-size:13px;color:var(--soft)"></span></div>
-    <div class="stats">
-      <div class="stat"><b id="sMiles">0</b><span>business miles</span></div>
-      <div class="stat"><b id="sMileAmt">£0</b><span>mileage</span></div>
-      <div class="stat"><b id="sExp">£0</b><span>expenses</span></div>
-      <div class="stat"><b id="sMonth">£0</b><span id="sMonthL">paid to Kat so far</span></div>
-    </div>
+    <div class="kv"><span>Mileage <span style="color:var(--soft);font-size:14px">(<span id="sMiles">0</span> miles)</span></span><b id="sMileAmt">£0</b></div>
+    <div class="kv"><span>Expenses</span><b id="sExp">£0</b></div>
+    <div class="kv"><span>Monthly allowances <span style="color:var(--soft);font-size:14px">(<span id="sAllN">0</span> months)</span></span><b id="sAll">£0</b></div>
+    <div class="kv tot"><span>Total due to Kat</span><b id="sDue">£0</b></div>
+    <div class="kv"><span>Paid to Kat so far</span><b id="sMonth">£0</b></div>
+    <div class="kv tot"><span>Still owed to Kat</span><b id="sOwed">£0</b></div>
+    <p style="font-size:13px;color:var(--soft);margin:8px 0 0">Costs the company pays back to Kat. Salary, dividends and vouchers are separate (see Payments to Kat).</p>
   </div>
   <div class="card" id="feeCard" style="display:none">
     <div class="hd"><h2>Face painting fees taken</h2><span style="font-size:13px;color:var(--soft)">from the accounts</span></div>
@@ -278,7 +279,7 @@ dt{color:var(--soft);font-size:14px}dd{margin:0;font-weight:700}
     <a class="btn" id="alertsGo" href="#" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none">Subscribe in ntfy</a>
     <p style="font-size:13px;color:var(--soft);margin:10px 0 0">Channel: <span id="alertsTopic" style="user-select:all;font-weight:700">loading…</span> · keep it private</p>
   </div>
-  <div class="card" style="text-align:center"><p id="whoami" style="margin:0 0 10px;color:var(--soft)"></p><p style="margin:0 0 10px;font-size:12px;color:var(--soft)">App version 20261212-1055</p><button class="btn" id="signout" type="button" style="width:100%">Sign out</button></div>
+  <div class="card" style="text-align:center"><p id="whoami" style="margin:0 0 10px;color:var(--soft)"></p><p style="margin:0 0 10px;font-size:12px;color:var(--soft)">App version 20261212-1100</p><button class="btn" id="signout" type="button" style="width:100%">Sign out</button></div>
 </section>
 </main>
 
@@ -455,9 +456,9 @@ function render(){
   const tT=S.trips.filter(inTY),tE=S.exp.filter(inTY);
   $('#tyLabel').textContent=ty.label;
   $('#sMiles').textContent=Math.round(tT.reduce((a,t)=>a+(+t.miles||0),0)).toLocaleString('en-GB');
-  $('#sMileAmt').textContent=gbp0(tT.reduce((a,t)=>a+(+t.amount||0),0));
-  $('#sExp').textContent=gbp0(tE.reduce((a,e)=>a+(+e.amount||0),0));
-  $('#sMonth').textContent=gbp0(S.pay.filter(inTY).reduce((a,x)=>a+(+x.amount||0),0));
+  const tyM=tT.reduce((a,t)=>a+(+t.amount||0),0),tyE=tE.reduce((a,e)=>a+(+e.amount||0),0),tyAN=am.filter(k=>k>=ty.start.slice(0,7)&&k<=ty.end.slice(0,7)).length,tyA=tyAN*aT,tyP=S.pay.filter(inTY).reduce((a,x)=>a+(+x.amount||0),0);
+  $('#sMileAmt').textContent=gbp(tyM);$('#sExp').textContent=gbp(tyE);$('#sAllN').textContent=tyAN;$('#sAll').textContent=gbp(tyA);
+  $('#sDue').textContent=gbp(tyM+tyE+tyA);$('#sMonth').textContent=gbp(tyP);$('#sOwed').textContent=gbp(tyM+tyE+tyA-tyP);
   // bookings
   const t0=today();
   const up=S.book.filter(b=>b.date>=t0).sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')));
@@ -876,7 +877,7 @@ async function loadAll(){
 setInterval(()=>{if(document.visibilityState==='visible'&&localStorage.getItem(TK))loadAll()},60000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&localStorage.getItem(TK)&&loaded)loadAll()});
 /* pick up new versions of the app automatically */
-const APP_V='20261212-1055';
+const APP_V='20261212-1100';
 async function checkVersion(){try{if(photoQ>0)return;const v=(await fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.text())).trim();if(v&&v!==APP_V)location.replace(location.pathname+'?v='+v+location.hash)}catch(e){}}
 checkVersion();setInterval(checkVersion,5*60*1000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkVersion()});
 /* pull down to refresh, or tap the status */
