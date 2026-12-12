@@ -77,7 +77,7 @@ main{max-width:760px;margin:-52px auto 0;padding:0 14px}
 .bar{display:grid;grid-template-columns:64px 1fr auto;gap:10px;align-items:center;padding:8px 0;font-size:16px}
 .bar i{display:block;height:14px;border-radius:7px;background:var(--gold)}
 .bar b{font-weight:800;white-space:nowrap}
-.bar.bk{border-top:1px dashed var(--line);margin-top:4px}.bar.bk span,.bar.bk b{color:#7fd6a2}.bar.bk i{background:#2e9e5b}
+.bar.bk{grid-template-columns:128px 1fr auto}.bar.bk.first{border-top:1px dashed var(--line);margin-top:4px;padding-top:12px}.bar.bk span{line-height:1.2}.bar.bk small{display:block;font-size:12px;opacity:.8}.bar.bk span,.bar.bk b{color:#7fd6a2}.bar.bk i{background:#2e9e5b}.bar.bk.fut span,.bar.bk.fut b{color:#9fd0ff}.bar.bk.fut i{background:#3d7fd1}
 .scroll{overflow-x:auto}table.hl{width:100%;border-collapse:collapse;font-size:14px}table.hl th{text-align:right;font-size:12px;color:var(--soft);font-weight:700;padding:6px 4px}table.hl td{text-align:right;padding:9px 4px;border-top:1px solid var(--line);white-space:nowrap}table.hl td:first-child,table.hl th:first-child{text-align:left;white-space:normal}
 .hd{display:flex;justify-content:space-between;align-items:baseline;gap:10px;margin-bottom:8px}
 .hd h2{font-size:22px}
@@ -280,7 +280,7 @@ dt{color:var(--soft);font-size:14px}dd{margin:0;font-weight:700}
     <a class="btn" id="alertsGo" href="#" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none">Subscribe in ntfy</a>
     <p style="font-size:13px;color:var(--soft);margin:10px 0 0">Channel: <span id="alertsTopic" style="user-select:all;font-weight:700">loading…</span> · keep it private</p>
   </div>
-  <div class="card" style="text-align:center"><p id="whoami" style="margin:0 0 10px;color:var(--soft)"></p><p style="margin:0 0 10px;font-size:12px;color:var(--soft)">App version 20261212-1140</p><button class="btn" id="signout" type="button" style="width:100%">Sign out</button></div>
+  <div class="card" style="text-align:center"><p id="whoami" style="margin:0 0 10px;color:var(--soft)"></p><p style="margin:0 0 10px;font-size:12px;color:var(--soft)">App version 20261212-1145</p><button class="btn" id="signout" type="button" style="width:100%">Sign out</button></div>
 </section>
 </main>
 
@@ -413,10 +413,11 @@ function render(){
   $('#owedDetail').textContent='This month: mileage '+gbp(mT)+' · expenses '+gbp(mE)+' · allowances '+gbp(mA);
   const FE=S.fin.fees;$('#feeCard').style.display=FE?'block':'none';
   const MNS=['Jun','Jul','Aug','Sep','Oct','Nov','Dec','Jan','Feb','Mar','Apr','May'],CI=S.fin.curIdx??6,IDX=[...Array(CI+1).keys()];
-  if(FE){const bkV=S.book.filter(b=>(b.date||'').startsWith(cur)).reduce((a,b)=>a+(+b.price||0),0),bkN=S.book.filter(b=>(b.date||'').startsWith(cur)).length,mx=Math.max(1,...FE.m,bkV);
+  if(FE){const thisB=S.book.filter(b=>(b.date||'').slice(0,7)===cur),futB=S.book.filter(b=>(b.date||'').slice(0,7)>cur),tot=a=>a.reduce((x,b)=>x+(+b.price||0),0),bkV=tot(thisB),fuV=tot(futB),mx=Math.max(1,...FE.m,bkV,fuV),mName=new Date().toLocaleDateString('en-GB',{month:'long'});
     $('#feeYtd').innerHTML=`${gbp0(FE.ytd)}<small>year to date</small>`;
     $('#feeList').innerHTML=IDX.map(k=>`<div class="bar"><span>${MNS[k]}</span><i style="width:${Math.max(2,FE.m[k]/mx*100)}%"></i><b>${gbp0(FE.m[k])}</b></div>`).join('')
-      +`<div class="bar bk"><span>Booked</span><i style="width:${Math.max(2,bkV/mx*100)}%"></i><b>${gbp0(bkV)}</b></div><p style="font-size:13px;color:#7fd6a2;margin:2px 0 0">Bookings in the app for ${new Date().toLocaleDateString('en-GB',{month:'long'})}: ${bkN} booking${bkN===1?'':'s'}, ${gbp0(bkV)}</p>`}
+      +`<div class="bar bk first"><span>${mName} bookings<small>${thisB.length} booking${thisB.length===1?'':'s'}</small></span><i style="width:${Math.max(2,bkV/mx*100)}%"></i><b>${gbp0(bkV)}</b></div>`
+      +`<div class="bar bk fut"><span>Future bookings<small>${futB.length} booking${futB.length===1?'':'s'}, after ${mName}</small></span><i style="width:${Math.max(2,fuV/mx*100)}%"></i><b>${gbp0(fuV)}</b></div>`}
   const KP=S.fin.katPay||[];$('#kpCard').style.display=KP.length?'block':'none';
   if(KP.length){const opts=[['ytd','Year to date'],...IDX.map(k=>[String(k),MNS[k]])];if(!opts.some(o=>o[0]===UI.kp))UI.kp='ytd';
     const val=r=>UI.kp==='ytd'?r.ytd:(r.m[+UI.kp]||0);
@@ -879,7 +880,7 @@ async function loadAll(){
 setInterval(()=>{if(document.visibilityState==='visible'&&localStorage.getItem(TK))loadAll()},60000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&localStorage.getItem(TK)&&loaded)loadAll()});
 /* pick up new versions of the app automatically */
-const APP_V='20261212-1140';
+const APP_V='20261212-1145';
 async function checkVersion(){try{if(photoQ>0)return;const v=(await fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.text())).trim();if(v&&v!==APP_V)location.replace(location.pathname+'?v='+v+location.hash)}catch(e){}}
 checkVersion();setInterval(checkVersion,5*60*1000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkVersion()});
 /* pull down to refresh, or tap the status */
