@@ -292,7 +292,7 @@ dt{color:var(--soft);font-size:14px}dd{margin:0;font-weight:700}
     <a class="btn" id="alertsGo" href="#" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none">Subscribe in ntfy</a>
     <p style="font-size:13px;color:var(--soft);margin:10px 0 0">Channel: <span id="alertsTopic" style="user-select:all;font-weight:700">loading…</span> · keep it private</p>
   </div>
-  <div class="card" style="text-align:center"><p id="whoami" style="margin:0 0 10px;color:var(--soft)"></p><p style="margin:0 0 10px;font-size:12px;color:var(--soft)">App version 20261212-2112</p><button class="btn" id="signout" type="button" style="width:100%">Sign out</button></div>
+  <div class="card" style="text-align:center"><p id="whoami" style="margin:0 0 10px;color:var(--soft)"></p><p style="margin:0 0 10px;font-size:12px;color:var(--soft)">App version 20261212-2118</p><button class="btn" id="signout" type="button" style="width:100%">Sign out</button></div>
 </section>
 </main>
 
@@ -444,10 +444,10 @@ function render(){
   $('#owedDetail').textContent='This month: mileage '+gbp(mT)+' · expenses '+gbp(mE)+' · allowances '+gbp(mA);
   const FE=S.fin.fees;$('#feeCard').style.display=FE?'block':'none';
   const MNS=['Jun','Jul','Aug','Sep','Oct','Nov','Dec','Jan','Feb','Mar','Apr','May'],CI=S.fin.curIdx??6,IDX=[...Array(CI+1).keys()];
-  if(FE){const thisB=S.book.filter(b=>(b.date||'').slice(0,7)===cur),futB=S.book.filter(b=>(b.date||'').slice(0,7)>cur),tot=a=>a.reduce((x,b)=>x+(+b.price||0),0),bkV=tot(thisB),fuV=tot(futB),mx=Math.max(1,...FE.m,bkV,fuV),mName=new Date().toLocaleDateString('en-GB',{month:'long'});
+  if(FE){const thisB=S.book.filter(b=>!b.paid&&(b.date||'').slice(0,7)===cur),futB=S.book.filter(b=>!b.paid&&(b.date||'').slice(0,7)>cur),tot=a=>a.reduce((x,b)=>x+(+b.price||0),0),bkV=tot(thisB),fuV=tot(futB),mx=Math.max(1,...FE.m,bkV,fuV),mName=new Date().toLocaleDateString('en-GB',{month:'long'});
     $('#feeYtd').innerHTML=`${gbp0(FE.ytd)}<small>year to date</small>`;
     $('#feeList').innerHTML=IDX.map(k=>`<div class="bar"><span>${MNS[k]}</span><i style="width:${Math.max(2,FE.m[k]/mx*100)}%"></i><b>${gbp0(FE.m[k])}</b></div>`).join('')
-      +`<div class="bar bk first"><span>${mName} bookings<small>${thisB.length} booking${thisB.length===1?'':'s'}</small></span><i style="width:${Math.max(2,bkV/mx*100)}%"></i><b>${gbp0(bkV)}</b></div>`
+      +`<div class="bar bk first"><span>${mName} bookings<small>${thisB.length} not yet paid</small></span><i style="width:${Math.max(2,bkV/mx*100)}%"></i><b>${gbp0(bkV)}</b></div>`
       +`<div class="bar bk fut"><span>Future bookings<small>${futB.length} booking${futB.length===1?'':'s'}, after ${mName}</small></span><i style="width:${Math.max(2,fuV/mx*100)}%"></i><b>${gbp0(fuV)}</b></div>`}
   const KP=S.fin.katPay||[];$('#kpCard').style.display=KP.length?'block':'none';
   if(KP.length){const opts=[['ytd','Year to date'],...IDX.map(k=>[String(k),MNS[k]])];if(!opts.some(o=>o[0]===UI.kp))UI.kp='ytd';
@@ -497,7 +497,7 @@ function render(){
   const t0=today();
   const up=S.book.filter(b=>b.date>=t0).sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')));
   const past=S.book.filter(b=>b.date<t0).sort((a,b)=>b.date.localeCompare(a.date));
-  const brow=b=>`<div class="row"><button class="lnk" data-edit="book" data-id="${esc(b.id)}"><span><span class="t">${esc(nice(b.date))}${b.time?' · '+esc(b.time):''}${b.duration?' · '+esc(durTxt(+b.duration)):''}</span>${b.client?'<br><span class="t">'+esc(b.client)+'</span>':''}<br><span class="s">${esc(b.where||'')}${b.pkg?' · '+esc(b.pkg):''}${b.miles?' · '+esc(b.miles)+' mi, '+gbp(b.mileAmount)+' mileage':''}</span></span><span class="amt">${b.price?gbp0(b.price):''}${b.deposit?'<br><span class="pill paid">deposit</span>':''}</span></button></div>`;
+  const brow=b=>`<div class="row"><button class="lnk" data-edit="book" data-id="${esc(b.id)}"><span><span class="t">${esc(nice(b.date))}${b.time?' · '+esc(b.time):''}${b.duration?' · '+esc(durTxt(+b.duration)):''}</span>${b.client?'<br><span class="t">'+esc(b.client)+'</span>':''}<br><span class="s">${esc(b.where||'')}${b.pkg?' · '+esc(b.pkg):''}${b.miles?' · '+esc(b.miles)+' mi, '+gbp(b.mileAmount)+' mileage':''}</span></span><span class="amt">${b.price?gbp0(b.price):''}${b.paid?'<br><span class="pill" style="background:#2e9e5b;color:#fff">done &amp; paid ✓</span>':b.date<today()?'<br><span class="pill" style="background:var(--gold);color:var(--goldink)">awaiting payment</span>':b.deposit?'<br><span class="pill paid">deposit</span>':''}</span></button></div>`;
   $('#homeBook').innerHTML=up.length?up.slice(0,3).map(brow).join(''):`<p class="empty">${S.ready.book?'No upcoming bookings yet. Add one from Bookings.':'Loading…'}</p>`;
   $('#bookList').innerHTML=up.length?up.map(brow).join(''):`<p class="empty">${S.ready.book?'No upcoming bookings.':'Loading…'}</p>`;
   $('#pastList').innerHTML=past.length?past.map(brow).join(''):'<p class="empty">None yet.</p>';
@@ -709,7 +709,7 @@ function celebrate(bk){
 const DURS=[0.5,1,1.5,2,2.5,3,3.5,4,5,6,7,8];
 const durTxt=h=>h<1?h*60+' mins':(h===1?'1 hour':(h%1?Math.floor(h)+'½':h)+' hours');
 function bookForm(b){
-  b=b||{date:today(),time:'',where:'',client:'',pkg:PKGS[0],price:'',deposit:false,notes:''};
+  b=b||{date:today(),time:'',where:'',client:'',pkg:PKGS[0],price:'',deposit:false,paid:false,notes:''};
   open(`<h2>${b.id?'Edit booking':'Add booking'}</h2>
   <div class="two"><label class="f">Date<input id="date" type="date" value="${esc(b.date)}"></label>
   <label class="f">Start time<input id="time" type="time" value="${esc(b.time)}"></label></div>
@@ -721,6 +721,7 @@ function bookForm(b){
   <div class="two"><label class="f">Package<select id="pkg">${PKGS.map(p=>`<option ${p===b.pkg?'selected':''}>${esc(p)}</option>`).join('')}</select></label>
   <label class="f">Price £<input id="price" type="number" inputmode="decimal" step="1" min="0" value="${esc(b.price)}"></label></div>
   <label class="chk"><input id="deposit" type="checkbox" ${b.deposit?'checked':''}> Deposit paid</label>
+  <label class="chk" style="margin-top:6px"><input id="paidDone" type="checkbox" ${b.paid?'checked':''}> <b>Done &amp; paid</b>&nbsp;<span class="s">(the booking has happened and The Painting Pixie has been paid in full)</span></label>
   <div class="calc" style="font-weight:600">
     <label class="f" style="margin-bottom:8px">Miles from home, one way<input id="bmiles" type="number" inputmode="decimal" step="0.1" min="0" value="${esc(b.miles?b.miles/2:'')}" placeholder="0"></label>
     <a id="maplink" target="_blank" rel="noopener" style="color:var(--ink);font-weight:800">Check the distance on Google Maps ↗</a>
@@ -729,7 +730,7 @@ function bookForm(b){
   </div>
   <label class="f">Notes<textarea id="notes" rows="3">${esc(b.notes)}</textarea></label>`,async()=>{
     if(!need())return false;
-    const d={date:val('date')||today(),time:val('time'),duration:parseFloat(val('dur'))||'',where:val('where'),client:val('client'),pkg:val('pkg'),price:parseFloat(val('price'))||0,deposit:form.querySelector('#deposit').checked,notes:val('notes'),saved:b.saved||Date.now()};
+    const d={date:val('date')||today(),time:val('time'),duration:parseFloat(val('dur'))||'',where:val('where'),client:val('client'),pkg:val('pkg'),price:parseFloat(val('price'))||0,deposit:form.querySelector('#deposit').checked,paid:form.querySelector('#paidDone').checked,notes:val('notes'),saved:b.saved||Date.now()};
     const bid=b.id||'b'+Date.now()+Math.random().toString(36).slice(2,6);
     const one=parseFloat(val('bmiles'))||0,rate=b.rate||S.rate,miles=+(one*2).toFixed(1);
     d.miles=miles;d.rate=rate;d.mileAmount=+(miles*rate/100).toFixed(2);
@@ -935,7 +936,7 @@ async function loadAll(){
 setInterval(()=>{if(document.visibilityState==='visible'&&localStorage.getItem(TK))loadAll()},60000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&localStorage.getItem(TK)&&loaded)loadAll()});
 /* pick up new versions of the app automatically */
-const APP_V='20261212-2112';
+const APP_V='20261212-2118';
 async function checkVersion(){try{if(photoQ>0)return;const v=(await fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.text())).trim();if(v&&v!==APP_V)location.replace(location.pathname+'?v='+v+location.hash)}catch(e){}}
 checkVersion();setInterval(checkVersion,5*60*1000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkVersion()});
 /* pull down to refresh, or tap the status */
