@@ -196,7 +196,7 @@ main{max-width:760px;margin:-52px auto 0;padding:0 14px}
     <div class="hd"><h2>Facebook leads</h2><span style="font-size:13px;color:var(--soft)" id="leadCount"></span></div>
     <p style="font-size:14px;color:var(--soft);margin:0 0 6px">Posts found by the Facebook watch three times a day. Copy your reply and post it yourself, or tell Phil what you'd like.</p>
     <div id="leadList"></div>
-    <details style="margin-top:10px"><summary style="cursor:pointer;font-weight:700;min-height:44px;display:flex;align-items:center">Done with</summary><div id="leadDone"></div></details>
+    <details id="leadHist" style="margin-top:12px"><summary class="btn" style="list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;box-sizing:border-box;border:2px solid var(--gold);font-size:16px"><span id="histLbl">History</span> <span id="histN" class="pill"></span></summary><div id="leadDone" style="margin-top:10px"></div></details>
   </div>
 </section>
 
@@ -265,7 +265,7 @@ dt{color:var(--soft);font-size:14px}dd{margin:0;font-weight:700}
     <a class="btn" id="alertsGo" href="#" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none">Subscribe in ntfy</a>
     <p style="font-size:13px;color:var(--soft);margin:10px 0 0">Channel: <span id="alertsTopic" style="user-select:all;font-weight:700">loading…</span> · keep it private</p>
   </div>
-  <div class="card" style="text-align:center"><p id="whoami" style="margin:0 0 10px;color:var(--soft)"></p><p style="margin:0 0 10px;font-size:12px;color:var(--soft)">App version 20261212-0945</p><button class="btn" id="signout" type="button" style="width:100%">Sign out</button></div>
+  <div class="card" style="text-align:center"><p id="whoami" style="margin:0 0 10px;color:var(--soft)"></p><p style="margin:0 0 10px;font-size:12px;color:var(--soft)">App version 20261212-0950</p><button class="btn" id="signout" type="button" style="width:100%">Sign out</button></div>
 </section>
 </main>
 
@@ -288,6 +288,7 @@ nav button.on{color:var(--ink);box-shadow:inset 0 3px 0 var(--gold)}
 <style>
 #sheet{position:fixed;inset:0;background:#0008;display:none;align-items:flex-end;justify-content:center;z-index:9}
 #sheet.on{display:flex}
+#leadHist summary::-webkit-details-marker{display:none}
 #sheet form{background:var(--card);width:100%;max-width:560px;border-radius:20px 20px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));max-height:92vh;overflow:auto}
 #sheet h2{font-size:24px;margin-bottom:12px}
 .f{display:block;font-weight:700;font-size:14px;margin-bottom:12px}
@@ -443,7 +444,7 @@ function render(){
     ${openSt.includes(l.status||'new')?`<div class="lacts">${/^https:\/\//.test(l.link||'')?`<a class="btn pri" href="${esc(l.link)}" target="_blank" rel="noopener" style="text-decoration:none">Open post</a>`:''}${l.katReply?'<button class="btn" data-la="copy">Copy my reply</button>':''}<button class="btn" data-la="replied">I've replied</button><button class="btn" data-la="phil">Phil, please comment</button><button class="btn" data-la="no">Not for me</button><button class="btn" data-la="note">Note for Phil</button></div>`
     :`<span class="st">${esc(STL[l.status]||l.status)}</span> ${/^https:\/\//.test(l.link||'')?`<a href="${esc(l.link)}" target="_blank" rel="noopener" style="font-size:13px;color:var(--soft)">post ↗</a>`:''} <button class="pill" data-la="reopen" style="border:0">Reopen</button> <button class="pill" data-la="booked" style="border:0">Booked</button>`}</div>`;
   $('#leadList').innerHTML=lo.length?lo.map(lrow).join(''):`<p class="empty">${S.ready.leads?'No new leads right now.':'Loading…'}</p>`;
-  $('#leadDone').innerHTML=ld.length?ld.map(lrow).join(''):'<p class="empty">None yet.</p>';
+  $('#leadDone').innerHTML=ld.length?ld.map(lrow).join(''):'<p class="empty">None yet.</p>';$('#histN').textContent=ld.length||'';
   $('#leadCount').textContent=lo.length?lo.length+' to look at':'';
   $('#leadBadge').textContent=lo.length?'('+lo.length+')':'';
   $('#homeLeads').style.display=lo.length?'block':'none';$('#homeLeadsTxt').textContent=lo.length?(lo.length+' to look at'+(lo.filter(l=>String(l.fit).toLowerCase()==='strong').length?', including '+lo.filter(l=>String(l.fit).toLowerCase()==='strong').length+' strong':'')+'.'):'';
@@ -455,6 +456,7 @@ function render(){
 function show(v){document.querySelectorAll('.view').forEach(e=>e.classList.toggle('on',e.id==='v-'+v));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));scrollTo(0,0)}
 document.querySelectorAll('nav button').forEach(b=>b.addEventListener('click',()=>show(b.dataset.v)));
 $('#goBook').addEventListener('click',()=>show('book'));
+document.querySelector('#leadHist').addEventListener('toggle',e=>{$('#histLbl').textContent=e.target.open?'Hide history':'History'});
 $('#goLeads').addEventListener('click',()=>show('leads'));
 document.querySelectorAll('[data-m]').forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.m;document.querySelectorAll('[data-m]').forEach(x=>x.classList.toggle('on',x===b));render()}));
 document.querySelectorAll('[data-f]').forEach(b=>b.addEventListener('click',()=>{filt=b.dataset.f;document.querySelectorAll('[data-f]').forEach(x=>x.classList.toggle('on',x===b));render()}));
@@ -751,7 +753,7 @@ async function loadAll(){
 setInterval(()=>{if(document.visibilityState==='visible'&&localStorage.getItem(TK))loadAll()},60000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&localStorage.getItem(TK)&&loaded)loadAll()});
 /* pick up new versions of the app automatically */
-const APP_V='20261212-0945';
+const APP_V='20261212-0950';
 async function checkVersion(){try{const v=(await fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.text())).trim();if(v&&v!==APP_V)location.replace(location.pathname+'?v='+v+location.hash)}catch(e){}}
 checkVersion();setInterval(checkVersion,5*60*1000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkVersion()});
 /* pull down to refresh, or tap the status */
