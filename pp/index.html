@@ -277,7 +277,7 @@ dt{color:var(--soft);font-size:14px}dd{margin:0;font-weight:700}
     <a class="btn" id="alertsGo" href="#" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none">Subscribe in ntfy</a>
     <p style="font-size:13px;color:var(--soft);margin:10px 0 0">Channel: <span id="alertsTopic" style="user-select:all;font-weight:700">loading…</span> · keep it private</p>
   </div>
-  <div class="card" style="text-align:center"><p id="whoami" style="margin:0 0 10px;color:var(--soft)"></p><p style="margin:0 0 10px;font-size:12px;color:var(--soft)">App version 20261212-1025</p><button class="btn" id="signout" type="button" style="width:100%">Sign out</button></div>
+  <div class="card" style="text-align:center"><p id="whoami" style="margin:0 0 10px;color:var(--soft)"></p><p style="margin:0 0 10px;font-size:12px;color:var(--soft)">App version 20261212-1035</p><button class="btn" id="signout" type="button" style="width:100%">Sign out</button></div>
 </section>
 </main>
 
@@ -640,6 +640,7 @@ function bookForm(b){
   <label class="f">Start time<input id="time" type="time" value="${esc(b.time)}"></label></div>
   <div class="two"><label class="f">Duration<select id="dur"><option value="">Choose…</option>${DURS.map(h=>`<option value="${h}" ${+b.duration===h?'selected':''}>${durTxt(h)}</option>`).join('')}</select></label>
   <div class="f" style="align-self:end;padding-bottom:12px;font-weight:700;color:var(--soft)" id="finish"></div></div>
+  <p style="font-size:13px;color:var(--soft);margin:-6px 0 12px">Start time and duration go onto the payroll timesheet automatically.</p>
   <label class="f">Town or venue<input id="where" value="${esc(b.where)}" placeholder="e.g. Horsham Park" autocomplete="off"></label>
   <label class="f">Client<input id="client" value="${esc(b.client)}" placeholder="Name" autocomplete="off"></label>
   <div class="two"><label class="f">Package<select id="pkg">${PKGS.map(p=>`<option ${p===b.pkg?'selected':''}>${esc(p)}</option>`).join('')}</select></label>
@@ -859,7 +860,7 @@ async function loadAll(){
 setInterval(()=>{if(document.visibilityState==='visible'&&localStorage.getItem(TK))loadAll()},60000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&localStorage.getItem(TK)&&loaded)loadAll()});
 /* pick up new versions of the app automatically */
-const APP_V='20261212-1025';
+const APP_V='20261212-1035';
 async function checkVersion(){try{if(photoQ>0)return;const v=(await fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.text())).trim();if(v&&v!==APP_V)location.replace(location.pathname+'?v='+v+location.hash)}catch(e){}}
 checkVersion();setInterval(checkVersion,5*60*1000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkVersion()});
 /* pull down to refresh, or tap the status */
