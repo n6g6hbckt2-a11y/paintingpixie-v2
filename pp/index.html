@@ -420,7 +420,7 @@ function render(){
   const t0=today();
   const up=S.book.filter(b=>b.date>=t0).sort((a,b)=>(a.date+(a.time||'')).localeCompare(b.date+(b.time||'')));
   const past=S.book.filter(b=>b.date<t0).sort((a,b)=>b.date.localeCompare(a.date));
-  const brow=b=>`<div class="row"><button class="lnk" data-edit="book" data-id="${esc(b.id)}"><span><span class="t">${esc(nice(b.date))}${b.time?' · '+esc(b.time):''}</span><br><span class="s">${esc(b.where||'')}${b.pkg?' · '+esc(b.pkg):''}${b.client?' · '+esc(b.client):''}${b.miles?' · '+esc(b.miles)+' mi, '+gbp(b.mileAmount)+' mileage':''}</span></span><span class="amt">${b.price?gbp0(b.price):''}${b.deposit?'<br><span class="pill paid">deposit</span>':''}</span></button></div>`;
+  const brow=b=>`<div class="row"><button class="lnk" data-edit="book" data-id="${esc(b.id)}"><span><span class="t">${esc(nice(b.date))}${b.time?' · '+esc(b.time):''}${b.duration?' · '+esc(durTxt(+b.duration)):''}</span><br><span class="s">${esc(b.where||'')}${b.pkg?' · '+esc(b.pkg):''}${b.client?' · '+esc(b.client):''}${b.miles?' · '+esc(b.miles)+' mi, '+gbp(b.mileAmount)+' mileage':''}</span></span><span class="amt">${b.price?gbp0(b.price):''}${b.deposit?'<br><span class="pill paid">deposit</span>':''}</span></button></div>`;
   $('#homeBook').innerHTML=up.length?up.slice(0,3).map(brow).join(''):`<p class="empty">${S.ready.book?'No upcoming bookings yet. Add one from Bookings.':'Loading…'}</p>`;
   $('#bookList').innerHTML=up.length?up.map(brow).join(''):`<p class="empty">${S.ready.book?'No upcoming bookings.':'Loading…'}</p>`;
   $('#pastList').innerHTML=past.length?past.map(brow).join(''):'<p class="empty">None yet.</p>';
@@ -524,11 +524,15 @@ function expForm(x){
   form.querySelector('#rc').onchange=e=>{file=e.target.files[0]||null;if(file){pv.src=URL.createObjectURL(file);pv.style.display='block'}};
 }
 
+const DURS=[0.5,1,1.5,2,2.5,3,3.5,4,5,6,7,8];
+const durTxt=h=>h<1?h*60+' mins':(h===1?'1 hour':(h%1?Math.floor(h)+'½':h)+' hours');
 function bookForm(b){
   b=b||{date:today(),time:'',where:'',client:'',pkg:PKGS[0],price:'',deposit:false,notes:''};
   open(`<h2>${b.id?'Edit booking':'Add booking'}</h2>
   <div class="two"><label class="f">Date<input id="date" type="date" value="${esc(b.date)}"></label>
   <label class="f">Start time<input id="time" type="time" value="${esc(b.time)}"></label></div>
+  <div class="two"><label class="f">Duration<select id="dur"><option value="">Choose…</option>${DURS.map(h=>`<option value="${h}" ${+b.duration===h?'selected':''}>${durTxt(h)}</option>`).join('')}</select></label>
+  <div class="f" style="align-self:end;padding-bottom:12px;font-weight:700;color:var(--soft)" id="finish"></div></div>
   <label class="f">Town or venue<input id="where" value="${esc(b.where)}" placeholder="e.g. Horsham Park" autocomplete="off"></label>
   <label class="f">Client<input id="client" value="${esc(b.client)}" placeholder="Name" autocomplete="off"></label>
   <div class="two"><label class="f">Package<select id="pkg">${PKGS.map(p=>`<option ${p===b.pkg?'selected':''}>${esc(p)}</option>`).join('')}</select></label>
@@ -542,7 +546,7 @@ function bookForm(b){
   </div>
   <label class="f">Notes<textarea id="notes" rows="3">${esc(b.notes)}</textarea></label>`,async()=>{
     if(!need())return false;
-    const d={date:val('date')||today(),time:val('time'),where:val('where'),client:val('client'),pkg:val('pkg'),price:parseFloat(val('price'))||0,deposit:form.querySelector('#deposit').checked,notes:val('notes'),saved:b.saved||Date.now()};
+    const d={date:val('date')||today(),time:val('time'),duration:parseFloat(val('dur'))||'',where:val('where'),client:val('client'),pkg:val('pkg'),price:parseFloat(val('price'))||0,deposit:form.querySelector('#deposit').checked,notes:val('notes'),saved:b.saved||Date.now()};
     const bid=b.id||'b'+Date.now()+Math.random().toString(36).slice(2,6);
     const one=parseFloat(val('bmiles'))||0,rate=b.rate||S.rate,miles=+(one*2).toFixed(1);
     d.miles=miles;d.rate=rate;d.mileAmount=+(miles*rate/100).toFixed(2);
@@ -555,6 +559,9 @@ function bookForm(b){
   const bcalc=()=>{const one=parseFloat(bm.value)||0,rate=b.rate||S.rate,mi=one*2;$('#bcalc').textContent=one?`${+mi.toFixed(1)} miles there and back × ${rate}p = ${gbp(mi*rate/100)} mileage`:'Add the miles to work out the mileage';
     const dest=wh.value.trim();ml.href='https://www.google.com/maps/dir/?api=1'+(S.home?'&origin='+encodeURIComponent(S.home):'')+(dest?'&destination='+encodeURIComponent(dest):'')+'&travelmode=driving';};
   bm.oninput=bcalc;wh.oninput=bcalc;bcalc();
+  const tm=form.querySelector('#time'),du=form.querySelector('#dur');
+  const fin=()=>{const t=tm.value,h=parseFloat(du.value);if(!t||!h){$('#finish').textContent='';return}const [H,M]=t.split(':').map(Number),e=H*60+M+h*60;$('#finish').textContent='Finishes '+String(Math.floor(e/60)%24).padStart(2,'0')+':'+String(e%60).padStart(2,'0')};
+  tm.oninput=fin;du.onchange=fin;fin();
   const pk=form.querySelector('#pkg'),pr=form.querySelector('#price');
   pk.onchange=()=>{const m=pk.value.match(/£(\d+)/);if(m&&!pr.value)pr.value=m[1]};
   if(!b.id)pk.onchange();
