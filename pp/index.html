@@ -232,6 +232,7 @@ dt{color:var(--soft);font-size:14px}dd{margin:0;font-weight:700}
     <p class="s" id="webPeriod" style="margin:0 0 10px"></p>
     <div class="wk" id="webKpi"></div>
   </div>
+  <div class="card"><div class="hd"><h2>Enquiries</h2><span class="s">last 28 days</span></div><div class="wk" id="webEnq"></div><p class="s" id="webEnqNote" style="margin:8px 0 0"></p></div>
   <div class="card"><div class="hd"><h2>Clicks from Google, week by week</h2></div><div id="webWeeks"></div><p class="s" id="webWkNote" style="margin:8px 0 0"></p></div>
   <div class="card"><div class="hd"><h2>Priorities to improve</h2></div><div id="webPri"></div></div>
   <div class="card"><div class="hd"><h2>Top pages</h2><span class="s">last 28 days</span></div><div id="webPages"></div></div>
@@ -291,7 +292,7 @@ dt{color:var(--soft);font-size:14px}dd{margin:0;font-weight:700}
     <a class="btn" id="alertsGo" href="#" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none">Subscribe in ntfy</a>
     <p style="font-size:13px;color:var(--soft);margin:10px 0 0">Channel: <span id="alertsTopic" style="user-select:all;font-weight:700">loading…</span> · keep it private</p>
   </div>
-  <div class="card" style="text-align:center"><p id="whoami" style="margin:0 0 10px;color:var(--soft)"></p><p style="margin:0 0 10px;font-size:12px;color:var(--soft)">App version 20261212-1430</p><button class="btn" id="signout" type="button" style="width:100%">Sign out</button></div>
+  <div class="card" style="text-align:center"><p id="whoami" style="margin:0 0 10px;color:var(--soft)"></p><p style="margin:0 0 10px;font-size:12px;color:var(--soft)">App version 20261212-2120</p><button class="btn" id="signout" type="button" style="width:100%">Sign out</button></div>
 </section>
 </main>
 
@@ -610,8 +611,14 @@ function renderWeb(){
   const ch=(a,b,lowerBetter)=>{if(b==null||a==null)return'';const d=a-b,good=lowerBetter?d<0:d>0;return `<i class="${d===0?'':good?'up':'down'}">${d>0?'▲':d<0?'▼':''} ${lowerBetter?Math.abs(d).toFixed(1):Math.abs(Math.round(d)).toLocaleString('en-GB')} vs previous</i>`};
   $('#webRead').textContent=W.read?'Updated '+nice(W.read):'';
   $('#webPeriod').textContent=W.period||'';
-  const k=[[W.clicks,'clicks from Google',ch(W.clicks,W.clicksPrev)],[ (W.impr||0).toLocaleString('en-GB'),'times seen in Google',ch(W.impr,W.imprPrev)],[W.pos,'average position (lower is better)',ch(W.pos,W.posPrev,true)],[W.reviews&&W.reviews.rating?W.reviews.count+' ★'+W.reviews.rating.toFixed(1):'–','Google reviews'+(W.reviews&&W.reviews.target?' · aim '+W.reviews.target:''),''],[W.dr??'–','Domain Rating (links to the site, out of 100)',''],[W.mapRank||'–','Google Maps, “face painter horsham”','']];
+  const M=W.mobile||{},R=W.reviews||{},E=W.enquiries||{};
+  const k=[[M.pos??W.pos,'average position on phones & tablets (lower is better)',ch(M.pos??W.pos,M.posPrev??W.posPrev,true)],[W.clicks,'clicks from Google',ch(W.clicks,W.clicksPrev)],[R.month??'–','new Google reviews in the last month'+(R.lastAgo?' · last one '+R.lastAgo:''),''],[R.rating?R.count+' ★'+Number(R.rating).toFixed(1):'–','Google reviews in total'+(R.target?' · aim '+R.target:''),''],[W.dr??'–','Domain Rating (links to the site, out of 100)',''],[W.mapRank||'–','Google Maps, “face painter horsham”','']];
   $('#webKpi').innerHTML=k.map(x=>`<div class="t"><b>${esc(String(x[0]))}</b><span>${esc(x[1])}</span>${x[2]}</div>`).join('');
+  const b28=S.book.filter(b=>+b.saved&&Date.now()-(+b.saved)<28*864e5).length;
+  const tot=(E.whatsapp||0)+(E.form||0),totP=(E.whatsappPrev||0)+(E.formPrev||0);
+  const eq=[[tot,'enquiries from the website (WhatsApp taps + booking forms sent)',ch(tot,totP)],[E.whatsapp??'–','people tapped WhatsApp on the website',ch(E.whatsapp,E.whatsappPrev)],[E.quote??'–','people tapped a “request a quote” button',ch(E.quote,E.quotePrev)],[E.form??'–','booking forms sent',ch(E.form,E.formPrev)],[b28,'bookings added in this app','']];
+  $('#webEnq').innerHTML=eq.map((x,i)=>i===0?`<div class="t" style="grid-column:1/-1;border-color:var(--gold)"><b style="font-size:34px;color:var(--gold)">${x[0]}</b><span>${esc(x[1])}</span>${x[2]}</div>`:null).filter(Boolean).join('')+eq.slice(1).map(x=>`<div class="t"><b>${esc(String(x[0]))}</b><span>${esc(x[1])}</span>${x[2]}</div>`).join('');
+  $('#webEnqNote').textContent=E.note||'';
   const wk=W.weekly||[],mx=Math.max(1,...wk.map(w=>w[1]));
   $('#webWeeks').innerHTML=wk.map(w=>`<div class="wbar"><span>${esc(new Date(w[0]).toLocaleDateString('en-GB',{day:'numeric',month:'short'}))}</span><i style="width:${Math.max(2,w[1]/mx*100)}%"></i><b>${w[1]}</b></div>`).join('');
   $('#webWkNote').textContent=W.weekNote||'';
@@ -810,7 +817,7 @@ function parseAcc(wb,XLSX){
   return{katPay,fees,vouchers:+vouchers.toFixed(2),curIdx:cm,paye:+paye.toFixed(2),salary,hours,balance:balance===null?null:+balance.toFixed(2),date:iso,balMonth:bm>=0?MN[bm]:'',src:'accounts',accLiab,headlines:H,monthName:MN[cm],lastName:MN[lm],file:'26/27 Accounts',read:iso};
 }
 async function pullAccounts(quiet){
-  if(!mcp||!db){if(!quiet)need();return}if(pullAccounts.busy)return;pullAccounts.busy=true;const b=$('#pull');b.disabled=true;b.textContent='Reading the accounts…';
+  if(!mcp||!db){if(!quiet)need();return}if(pullAccounts.busy)return;pullAccounts.busy=true;pullAccounts.at=Date.now();const b=$('#pull');b.disabled=true;b.textContent='Reading the accounts…';
   try{
     if(!window.XLSX)await new Promise((ok,no)=>{const sc=document.createElement('script');sc.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)});
     const r=await mcp.callTool('Google Drive','download_file_content',{fileId:ACC_ID});
@@ -929,13 +936,13 @@ async function loadAll(){
 setInterval(()=>{if(document.visibilityState==='visible'&&localStorage.getItem(TK))loadAll()},60000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&localStorage.getItem(TK)&&loaded)loadAll()});
 /* pick up new versions of the app automatically */
-const APP_V='20261212-1430';
+const APP_V='20261212-2120';
 async function checkVersion(){try{if(photoQ>0)return;const v=(await fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.text())).trim();if(v&&v!==APP_V)location.replace(location.pathname+'?v='+v+location.hash)}catch(e){}}
 checkVersion();setInterval(checkVersion,5*60*1000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkVersion()});
 /* pull down to refresh, or tap the status */
 (function(){const tip=document.createElement('div');tip.id='ptr';tip.style.cssText='position:fixed;left:50%;top:calc(8px + env(safe-area-inset-top));transform:translate(-50%,-60px);transition:transform .2s;background:var(--gold);color:var(--goldink);font-weight:800;font-size:14px;padding:8px 14px;border-radius:99px;z-index:20;box-shadow:0 2px 8px #0005';document.body.appendChild(tip);
   let y0=null,dy=0;const show=(t,on)=>{tip.textContent=t;tip.style.transform=on?'translate(-50%,0)':'translate(-50%,-60px)'};
-  async function go(){show('Refreshing…',true);await loadAll();show('Up to date ✓',true);setTimeout(()=>show('',false),900)}
+  async function go(){show('Refreshing…',true);await loadAll();if(typeof pullAccounts==='function')await pullAccounts(true);show('Up to date ✓',true);setTimeout(()=>show('',false),900)}
   window.ppRefresh=go;$('#rfr').onclick=()=>{if(localStorage.getItem(TK))go();else location.reload()};
   addEventListener('touchstart',e=>{y0=(scrollY<=0&&!document.querySelector('#sheet.on, #login.on'))?e.touches[0].clientY:null;dy=0},{passive:true});
   addEventListener('touchmove',e=>{if(y0===null)return;dy=e.touches[0].clientY-y0;if(dy>20)show(dy>90?'Let go to refresh':'Pull down to refresh',true)},{passive:true});
@@ -976,7 +983,7 @@ async function startApp(){
   db=dbShim;assets=assetsShim;downloads=downloadsShim;mcp=mcpShim;$("#pull").style.display="block";
 
   const timer=setTimeout(()=>{$('#sync').textContent='Offline: can’t save yet'},10000);
-  if(mcp){setTimeout(()=>pullAccounts(true),1500);setInterval(()=>pullAccounts(true),24*60*60*1000)}
+  if(mcp){setTimeout(()=>pullAccounts(true),1500);setInterval(()=>pullAccounts(true),24*60*60*1000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&Date.now()-(pullAccounts.at||0)>5*60*1000)pullAccounts(true)})}
   if(!db){clearTimeout(timer);$('#sync').textContent='Sign in to save';return}
   const watch=(col,key)=>db.collection(col).onSnapshot(snap=>{clearTimeout(timer);S[key]=snap.docs.map(d=>({id:d.id,...d.data()}));S.ready[key]=true;$('#sync').textContent='Saved ✓';render()},err=>{clearTimeout(timer);$('#sync').textContent='Can’t reach saved data';});
   watch('trips','trips');watch('expenses','exp');watch('bookings','book');watch('liabilities','liab');watch('payments','pay');watch('leads','leads');
