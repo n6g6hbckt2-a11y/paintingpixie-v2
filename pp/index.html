@@ -292,7 +292,7 @@ dt{color:var(--soft);font-size:14px}dd{margin:0;font-weight:700}
     <a class="btn" id="alertsGo" href="#" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none">Subscribe in ntfy</a>
     <p style="font-size:13px;color:var(--soft);margin:10px 0 0">Channel: <span id="alertsTopic" style="user-select:all;font-weight:700">loading…</span> · keep it private</p>
   </div>
-  <div class="card" style="text-align:center"><p id="whoami" style="margin:0 0 10px;color:var(--soft)"></p><p style="margin:0 0 10px;font-size:12px;color:var(--soft)">App version 20261212-2120</p><button class="btn" id="signout" type="button" style="width:100%">Sign out</button></div>
+  <div class="card" style="text-align:center"><p id="whoami" style="margin:0 0 10px;color:var(--soft)"></p><p style="margin:0 0 10px;font-size:12px;color:var(--soft)">App version 20261212-2112</p><button class="btn" id="signout" type="button" style="width:100%">Sign out</button></div>
 </section>
 </main>
 
@@ -614,9 +614,8 @@ function renderWeb(){
   const M=W.mobile||{},R=W.reviews||{},E=W.enquiries||{};
   const k=[[M.pos??W.pos,'average position on phones & tablets (lower is better)',ch(M.pos??W.pos,M.posPrev??W.posPrev,true)],[W.clicks,'clicks from Google',ch(W.clicks,W.clicksPrev)],[R.month??'–','new Google reviews in the last month'+(R.lastAgo?' · last one '+R.lastAgo:''),''],[R.rating?R.count+' ★'+Number(R.rating).toFixed(1):'–','Google reviews in total'+(R.target?' · aim '+R.target:''),''],[W.dr??'–','Domain Rating (links to the site, out of 100)',''],[W.mapRank||'–','Google Maps, “face painter horsham”','']];
   $('#webKpi').innerHTML=k.map(x=>`<div class="t"><b>${esc(String(x[0]))}</b><span>${esc(x[1])}</span>${x[2]}</div>`).join('');
-  const b28=S.book.filter(b=>+b.saved&&Date.now()-(+b.saved)<28*864e5).length;
   const tot=(E.whatsapp||0)+(E.form||0),totP=(E.whatsappPrev||0)+(E.formPrev||0);
-  const eq=[[tot,'enquiries from the website (WhatsApp taps + booking forms sent)',ch(tot,totP)],[E.whatsapp??'–','people tapped WhatsApp on the website',ch(E.whatsapp,E.whatsappPrev)],[E.quote??'–','people tapped a “request a quote” button',ch(E.quote,E.quotePrev)],[E.form??'–','booking forms sent',ch(E.form,E.formPrev)],[b28,'bookings added in this app','']];
+  const eq=[[tot,'enquiries from the website (WhatsApp + booking forms)',ch(tot,totP)],[E.whatsapp??'–','WhatsApp taps on the website',ch(E.whatsapp,E.whatsappPrev)],[E.form??'–','booking forms sent',ch(E.form,E.formPrev)]];
   $('#webEnq').innerHTML=eq.map((x,i)=>i===0?`<div class="t" style="grid-column:1/-1;border-color:var(--gold)"><b style="font-size:34px;color:var(--gold)">${x[0]}</b><span>${esc(x[1])}</span>${x[2]}</div>`:null).filter(Boolean).join('')+eq.slice(1).map(x=>`<div class="t"><b>${esc(String(x[0]))}</b><span>${esc(x[1])}</span>${x[2]}</div>`).join('');
   $('#webEnqNote').textContent=E.note||'';
   const wk=W.weekly||[],mx=Math.max(1,...wk.map(w=>w[1]));
@@ -936,7 +935,7 @@ async function loadAll(){
 setInterval(()=>{if(document.visibilityState==='visible'&&localStorage.getItem(TK))loadAll()},60000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&localStorage.getItem(TK)&&loaded)loadAll()});
 /* pick up new versions of the app automatically */
-const APP_V='20261212-2120';
+const APP_V='20261212-2112';
 async function checkVersion(){try{if(photoQ>0)return;const v=(await fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.text())).trim();if(v&&v!==APP_V)location.replace(location.pathname+'?v='+v+location.hash)}catch(e){}}
 checkVersion();setInterval(checkVersion,5*60*1000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkVersion()});
 /* pull down to refresh, or tap the status */
