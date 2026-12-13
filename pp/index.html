@@ -241,7 +241,7 @@ dt{color:var(--soft);font-size:14px}dd{margin:0;font-weight:700}
 </section>
 <section class="view" id="v-info">
   <div class="card" id="askCard"><div class="hd"><h2>Ask Claude</h2></div>
-    <p class="s" style="margin:0 0 10px">Ask for changes or give instructions (website, app, leads, admin). Claude checks twice a day, at about 9am and 6pm, does what it can and replies here. Claude can send emails you ask for (to you or to clients) straight away. Website changes, posts and anything involving money wait for Phil’s OK.</p>
+    <p class="s" style="margin:0 0 10px">Ask for changes or give instructions (website, app, leads, admin). Claude checks twice a day, at about 9am and 6pm, does what it can and replies here. Claude can send emails you ask for (to you or to clients) and make website changes straight away; Phil is told. Social media posts, availability and anything involving money wait for Phil’s OK.</p>
     <div id="askLog"></div>
     <textarea id="askText" rows="3" placeholder="e.g. Please add my new unicorn photo to the Christmas page" style="width:100%;box-sizing:border-box;margin-top:10px;font-size:16px;border-radius:12px;padding:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)"></textarea>
     <button class="btn pri" id="askSend" style="width:100%;margin-top:8px;min-height:50px;font-size:17px">Send to Claude</button>
@@ -298,7 +298,7 @@ dt{color:var(--soft);font-size:14px}dd{margin:0;font-weight:700}
     <a class="btn" id="alertsGo" href="#" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none">Subscribe in ntfy</a>
     <p style="font-size:13px;color:var(--soft);margin:10px 0 0">Channel: <span id="alertsTopic" style="user-select:all;font-weight:700">loading…</span> · keep it private</p>
   </div>
-  <div class="card" style="text-align:center"><p id="whoami" style="margin:0 0 10px;color:var(--soft)"></p><p style="margin:0 0 10px;font-size:12px;color:var(--soft)">App version 20261213-0055</p><button class="btn" id="signout" type="button" style="width:100%">Sign out</button></div>
+  <div class="card" style="text-align:center"><p id="whoami" style="margin:0 0 10px;color:var(--soft)"></p><p style="margin:0 0 10px;font-size:12px;color:var(--soft)">App version 20261213-0058</p><button class="btn" id="signout" type="button" style="width:100%">Sign out</button></div>
 </section>
 </main>
 
@@ -969,7 +969,7 @@ async function loadAll(){
 setInterval(()=>{if(document.visibilityState==='visible'&&localStorage.getItem(TK))loadAll()},60000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&localStorage.getItem(TK)&&loaded)loadAll()});
 /* pick up new versions of the app automatically */
-const APP_V='20261213-0055';
+const APP_V='20261213-0058';
 async function checkVersion(){try{if(photoQ>0)return;const v=(await fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.text())).trim();if(v&&v!==APP_V)location.replace(location.pathname+'?v='+v+location.hash)}catch(e){}}
 checkVersion();setInterval(checkVersion,5*60*1000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkVersion()});
 /* pull down to refresh, or tap the status */
