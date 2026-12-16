@@ -298,7 +298,7 @@ dt{color:var(--soft);font-size:14px}dd{margin:0;font-weight:700}
     <a class="btn" id="alertsGo" href="#" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none">Subscribe in ntfy</a>
     <p style="font-size:13px;color:var(--soft);margin:10px 0 0">Channel: <span id="alertsTopic" style="user-select:all;font-weight:700">loading…</span> · keep it private</p>
   </div>
-  <div class="card" style="text-align:center"><p id="whoami" style="margin:0 0 10px;color:var(--soft)"></p><p style="margin:0 0 10px;font-size:12px;color:var(--soft)">App version 20261215-2140</p><button class="btn" id="signout" type="button" style="width:100%">Sign out</button></div>
+  <div class="card" style="text-align:center"><p id="whoami" style="margin:0 0 10px;color:var(--soft)"></p><p style="margin:0 0 10px;font-size:12px;color:var(--soft)">App version 20261216-1700</p><button class="btn" id="signout" type="button" style="width:100%">Sign out</button></div>
 </section>
 </main>
 
@@ -848,6 +848,35 @@ function parseAcc(wb,XLSX){
   const t=new Date(),iso=t.getFullYear()+'-'+String(t.getMonth()+1).padStart(2,'0')+'-'+String(t.getDate()).padStart(2,'0');
   return{katPay,fees,vouchers:+vouchers.toFixed(2),curIdx:cm,paye:+paye.toFixed(2),salary,hours,balance:balance===null?null:+balance.toFixed(2),date:iso,balMonth:bm>=0?MN[bm]:'',src:'accounts',accLiab,headlines:H,monthName:MN[cm],lastName:MN[lm],file:'26/27 Accounts',read:iso};
 }
+
+/* Payments to Kat for costs ("Director Costs", money out) in the accounts' transaction list, from 16 Dec 2026 on.
+   Earlier payments were imported from the mileage spreadsheet. */
+const PAY_FROM='2026-12-16';
+function accDirCosts(wb,XLSX){
+  const accN=wb.SheetNames.filter(n=>/^\d\d \d\d Accounts$/.test(n.trim())).sort().pop();if(!accN)return[];
+  const A=XLSX.utils.sheet_to_json(wb.Sheets[accN],{header:1,raw:true,defval:null});
+  const h=A.findIndex(r=>r&&r.some(c=>typeof c==='string'&&c.trim()==='Transaction date'));if(h<0)return[];
+  const H=A[h].map(c=>typeof c==='string'?c.trim().toLowerCase():''),ix=n=>H.indexOf(n);
+  const iCat=ix('catagory')>=0?ix('catagory'):ix('category'),iD=ix('transaction date'),iCode=ix('transaction code'),iOut=ix('billing amount out'),iRef=ix('payment reference');
+  const out=[];
+  for(let k=h+1;k<A.length;k++){const r=A[k];if(!r)continue;
+    if(!/director costs/i.test(String(r[iCat]||'')))continue;
+    const amt=typeof r[iOut]==='number'?r[iOut]:parseFloat(r[iOut]);if(!(amt>0))continue;
+    let d=r[iD],iso='';
+    if(typeof d==='number'){const t=new Date(Math.round((d-25569)*864e5));iso=t.toISOString().slice(0,10)}
+    else{const m=String(d||'').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);if(m)iso=m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0')}
+    if(!iso)continue;
+    out.push({code:String(r[iCode]||iso+'-'+amt).replace(/[^A-Za-z0-9-]/g,''),date:iso,amount:+amt.toFixed(2),ref:String(r[iRef]||'')})}
+  return out;
+}
+async function syncDirCosts(list){
+  for(const p of list){
+    if(p.date<PAY_FROM)continue;
+    const id='acc-'+p.code;
+    if(S.pay.some(x=>x.id===id||(x.date===p.date&&Math.abs((+x.amount||0)-p.amount)<0.01)))continue;
+    try{await db.doc('payments/'+id).set({date:p.date,amount:p.amount,note:'Payment to Kat (from the accounts: Director Costs'+(p.ref?', '+p.ref:'')+')',src:'accounts'})}catch(e){}
+  }
+}
 async function pullAccounts(quiet){
   if(!mcp||!db){if(!quiet)need();return}if(pullAccounts.busy)return;pullAccounts.busy=true;pullAccounts.at=Date.now();const b=$('#pull');b.disabled=true;b.textContent='Reading the accounts…';
   try{
@@ -857,6 +886,7 @@ async function pullAccounts(quiet){
     const wb=XLSX.read(b64.replace(/\s/g,''),{type:'base64'});
     const F=parseAcc(wb,XLSX);if(typeof F.balance!=='number')throw new Error('couldn’t find the balance in the sheet');
     await db.doc('settings/finance').set(F);
+    try{await syncDirCosts(accDirCosts(wb,XLSX))}catch(e){}
     if(!quiet)toast('Updated from the accounts: '+gbp(F.balance));
   }catch(e){if(!quiet)toast('Couldn’t read the accounts: '+(e&&(e.message||e.code)||'try again'))}
   pullAccounts.busy=false;
@@ -969,7 +999,7 @@ async function loadAll(){
 setInterval(()=>{if(document.visibilityState==='visible'&&localStorage.getItem(TK))loadAll()},60000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&localStorage.getItem(TK)&&loaded)loadAll()});
 /* pick up new versions of the app automatically */
-const APP_V='20261215-2140';
+const APP_V='20261216-1700';
 async function checkVersion(){try{if(photoQ>0)return;const v=(await fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.text())).trim();if(v&&v!==APP_V)location.replace(location.pathname+'?v='+v+location.hash)}catch(e){}}
 checkVersion();setInterval(checkVersion,5*60*1000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkVersion()});
 /* pull down to refresh, or tap the status */
