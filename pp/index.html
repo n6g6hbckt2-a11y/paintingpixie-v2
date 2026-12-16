@@ -298,7 +298,7 @@ dt{color:var(--soft);font-size:14px}dd{margin:0;font-weight:700}
     <a class="btn" id="alertsGo" href="#" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none">Subscribe in ntfy</a>
     <p style="font-size:13px;color:var(--soft);margin:10px 0 0">Channel: <span id="alertsTopic" style="user-select:all;font-weight:700">loading…</span> · keep it private</p>
   </div>
-  <div class="card" style="text-align:center"><p id="whoami" style="margin:0 0 10px;color:var(--soft)"></p><p style="margin:0 0 10px;font-size:12px;color:var(--soft)">App version 20261216-1700</p><button class="btn" id="signout" type="button" style="width:100%">Sign out</button></div>
+  <div class="card" style="text-align:center"><p id="whoami" style="margin:0 0 10px;color:var(--soft)"></p><p style="margin:0 0 10px;font-size:12px;color:var(--soft)">App version 20261216-1850</p><button class="btn" id="signout" type="button" style="width:100%">Sign out</button></div>
 </section>
 </main>
 
@@ -870,10 +870,13 @@ function accDirCosts(wb,XLSX){
   return out;
 }
 async function syncDirCosts(list){
+  for(let i=0;i<40&&!S.ready.pay;i++)await new Promise(r=>setTimeout(r,500));
+  if(!S.ready.pay)return;  // payments not loaded yet: try again next time, never guess
+  const done=new Set();
   for(const p of list){
     if(p.date<PAY_FROM)continue;
     const id='acc-'+p.code;
-    if(S.pay.some(x=>x.id===id||(x.date===p.date&&Math.abs((+x.amount||0)-p.amount)<0.01)))continue;
+    if(done.has(id)||S.pay.some(x=>x.id===id||(String(x.date).slice(0,10)===p.date&&Math.abs((+x.amount||0)-p.amount)<0.01)))continue;done.add(id);
     try{await db.doc('payments/'+id).set({date:p.date,amount:p.amount,note:'Payment to Kat (from the accounts: Director Costs'+(p.ref?', '+p.ref:'')+')',src:'accounts'})}catch(e){}
   }
 }
@@ -999,7 +1002,7 @@ async function loadAll(){
 setInterval(()=>{if(document.visibilityState==='visible'&&localStorage.getItem(TK))loadAll()},60000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&localStorage.getItem(TK)&&loaded)loadAll()});
 /* pick up new versions of the app automatically */
-const APP_V='20261216-1700';
+const APP_V='20261216-1850';
 async function checkVersion(){try{if(photoQ>0)return;const v=(await fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.text())).trim();if(v&&v!==APP_V)location.replace(location.pathname+'?v='+v+location.hash)}catch(e){}}
 checkVersion();setInterval(checkVersion,5*60*1000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkVersion()});
 /* pull down to refresh, or tap the status */
