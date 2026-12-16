@@ -130,7 +130,7 @@ main{max-width:760px;margin:-52px auto 0;padding:0 14px}
     <div class="row"><span><span class="t">Bank balance</span><br><span class="s" id="balDate">Not entered yet</span></span><span class="amt" id="bal">£0.00</span></div>
     <div class="row"><span class="t">Owed to Kat</span><span class="amt" id="finKat">−£0.00</span></div>
     <div class="row" id="vouRow" style="display:none"><span><span class="t">Voucher for Kat</span><br><span class="s" id="vouS">this month only</span></span><span class="amt" id="finVou">−£0.00</span></div>
-    <div class="row"><span><span class="t">Owed PAYE tax</span><br><span class="s">from the accounts</span></span><span class="amt" id="finPaye">−£0.00</span></div>
+    <div class="row"><span><span class="t">Owed PAYE tax</span><br><span class="s" id="payeS">from the accounts</span></span><span class="amt" id="finPaye">−£0.00</span></div>
     <div class="row"><span><span class="t" id="othL">Other liabilities due by the end of next month</span><br><span class="s" id="othS"></span></span><span class="amt" id="finOth">−£0.00</span></div>
     <div class="row" style="border-top:2px solid var(--ink)"><span class="t" style="font-size:18px">Available</span><span class="amt" id="avail" style="font:700 30px/1 Fraunces,serif">£0.00</span></div>
     <div class="row" style="border-top:1px dashed var(--line)"><span><span class="t">Forecast net salary</span><br><span class="s" id="salS">this month, from the accounts</span></span><span class="amt" id="finSal">−£0.00</span></div>
@@ -298,7 +298,7 @@ dt{color:var(--soft);font-size:14px}dd{margin:0;font-weight:700}
     <a class="btn" id="alertsGo" href="#" target="_blank" rel="noopener" style="display:block;text-align:center;text-decoration:none">Subscribe in ntfy</a>
     <p style="font-size:13px;color:var(--soft);margin:10px 0 0">Channel: <span id="alertsTopic" style="user-select:all;font-weight:700">loading…</span> · keep it private</p>
   </div>
-  <div class="card" style="text-align:center"><p id="whoami" style="margin:0 0 10px;color:var(--soft)"></p><p style="margin:0 0 10px;font-size:12px;color:var(--soft)">App version 20261216-1850</p><button class="btn" id="signout" type="button" style="width:100%">Sign out</button></div>
+  <div class="card" style="text-align:center"><p id="whoami" style="margin:0 0 10px;color:var(--soft)"></p><p style="margin:0 0 10px;font-size:12px;color:var(--soft)">App version 20261216-1955</p><button class="btn" id="signout" type="button" style="width:100%">Sign out</button></div>
 </section>
 </main>
 
@@ -477,6 +477,9 @@ function render(){
   const oth=others.reduce((a,l)=>a+(+l.amount||0),0),paye=+S.fin.paye||0;
   $('#finKat').textContent=neg(Math.max(owed,0));$('#vouRow').style.display=vou>0?'flex':'none';$('#finVou').textContent=neg(vou);$('#vouS').textContent=vou>0?'this month only, '+new Date().toLocaleDateString('en-GB',{month:'long'}):'';
   $('#finPaye').textContent=neg(paye);
+  {const t=new Date();t.setHours(0,0,0,0);const Q=[[0,'Oct–Dec'],[3,'Jan–Mar'],[6,'Apr–Jun'],[9,'Jul–Sep']];let ds=[];for(let y=t.getFullYear();ds.length<4;y++)for(const [m,q] of Q){const d=new Date(y,m,22);if(d>=t&&ds.length<4)ds.push([d,q])}
+   const f=(d,o)=>d.toLocaleDateString('en-GB',o),[d0,q0]=ds[0],days=Math.round((d0-t)/864e5);
+   $('#payeS').innerHTML='Paid quarterly by Direct Debit. Next: <b style="color:'+(days<=14?'var(--gold)':'inherit')+'">'+f(d0,{day:'numeric',month:'long',year:'numeric'})+'</b> for '+q0+(days<=14?' ('+(days===0?'today':days===1?'tomorrow':'in '+days+' days')+')':'')+'<br>Then '+ds.slice(1).map(([d])=>f(d,{day:'numeric',month:'short'})).join(', ')}
   $('#salS').textContent='What can be paid to Kat from the available balance, after tax: 80% of it, always keeping £150 in the account';
   $('#othL').textContent='Other liabilities due by the end of '+nm.toLocaleDateString('en-GB',{month:'long'});
   $('#othS').textContent=(others.length?others.map(l=>l.name+' '+gbp(l.amount)).join(' · '):'None')+(later.length?' · Not due yet: '+later.map(l=>l.name+' '+gbp(l.amount)).join(', '):'');
@@ -1002,7 +1005,7 @@ async function loadAll(){
 setInterval(()=>{if(document.visibilityState==='visible'&&localStorage.getItem(TK))loadAll()},60000);
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&localStorage.getItem(TK)&&loaded)loadAll()});
 /* pick up new versions of the app automatically */
-const APP_V='20261216-1850';
+const APP_V='20261216-1955';
 async function checkVersion(){try{if(photoQ>0)return;const v=(await fetch('version.txt?'+Date.now(),{cache:'no-store'}).then(r=>r.text())).trim();if(v&&v!==APP_V)location.replace(location.pathname+'?v='+v+location.hash)}catch(e){}}
 checkVersion();setInterval(checkVersion,5*60*1000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')checkVersion()});
 /* pull down to refresh, or tap the status */
